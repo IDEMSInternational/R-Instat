@@ -1647,7 +1647,6 @@ Public Class dlgDescribeTwoVarGraph
                 clsGlobalAes = GgplotDefaults.clsAesFunction.Clone()
             End If
         End If
-        autoTranslate(Me)
     End Sub
 
     Private Sub ChangeGeomTextPositionParam()
