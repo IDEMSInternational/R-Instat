@@ -124,7 +124,6 @@ install.packages(
     "reshape2",
     "rio",
     "robustbase",
-    "rpivotTable",
     "rrefine",
     "rstanarm",
     "rtf",
@@ -172,6 +171,8 @@ install.packages("https://cran.r-project.org/src/contrib/Archive/ggalt/ggalt_0.4
 install.packages("https://cran.r-project.org/src/contrib/Archive/maptools/maptools_1.1-8.tar.gz", repos = NULL, type = "source", dependencies = FALSE)
 
 install.packages("https://cran.r-project.org/src/contrib/Archive/ncdf4.helpers/ncdf4.helpers_0.3-7.tar.gz", repos = NULL, type = "source", dependencies = FALSE)
+
+install.packages("https://cran.r-project.org/src/contrib/rpivotTable_0.4.0.tar.gz", repos = NULL, type = "source", dependencies = TRUE)
 
 
 # Only use internal library

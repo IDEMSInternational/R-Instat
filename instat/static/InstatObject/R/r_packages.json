@@ -986,9 +986,9 @@
     },
     {
       "name": "rpivotTable",
-      "installed_from": "https://cloud.r-project.org",
-      "type": "win.binary",
-      "priority": 30,
+      "installed_from": "https://cran.r-project.org/src/contrib/rpivotTable_0.4.0.tar.gz",
+      "type": "source",
+      "priority": 40,
       "install_dependencies": true
     },   
     {
