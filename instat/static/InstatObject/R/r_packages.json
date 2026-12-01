@@ -986,11 +986,39 @@
     },
     {
       "name": "rpivotTable",
-      "installed_from": "https://cran.r-project.org/src/contrib/Archive/rpivotTable/rpivotTable_0.3.0.tar.gz",
-      "type": "source",
-      "priority": 40,
-      "install_dependencies": false
-    },    
+      "installed_from": "https://cloud.r-project.org",
+      "type": "win.binary",
+      "priority": 30,
+      "install_dependencies": true
+    },   
+    {
+      "name": "ggvenn",
+      "installed_from": "https://cloud.r-project.org",
+      "type": "win.binary",
+      "priority": 30,
+      "install_dependencies": true
+    },
+    { 
+      "name": "likert",
+      "installed_from": "https://cloud.r-project.org",
+      "type": "win.binary",
+      "priority": 30,
+      "install_dependencies": true
+    },
+    { 
+      "name": "kendallknight",
+      "installed_from": "https://cloud.r-project.org",
+      "type": "win.binary",
+      "priority": 30,
+      "install_dependencies": true
+    },
+    { 
+      "name": "biometryassist",
+      "installed_from": "https://cloud.r-project.org",
+      "type": "win.binary",
+      "priority": 30,
+      "install_dependencies": true
+    },
     {
       "name": "ggmosaic",
       "installed_from": "https://github.com/haleyjeppson/ggmosaic",
