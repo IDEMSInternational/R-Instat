@@ -990,7 +990,14 @@
       "type": "source",
       "priority": 40,
       "install_dependencies": true
-    },   
+    },
+    {
+      "name": "BKBreed",
+      "installed_from": "https://cran.r-project.org/src/contrib/BKBreed_0.3.2.tar.gz",
+      "type": "source",
+      "priority": 40,
+      "install_dependencies": true
+    },
     {
       "name": "ggvenn",
       "installed_from": "https://cloud.r-project.org",

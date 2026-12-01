@@ -159,6 +159,7 @@ packages <- c(
   "ggalt",
   "maptools",
   "ncdf4.helpers",
+  "BKBreed",
   "rpivotTable",
   "rapidpror",
   "ggmosaic",

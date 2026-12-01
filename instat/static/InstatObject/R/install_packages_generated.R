@@ -172,6 +172,8 @@ install.packages("https://cran.r-project.org/src/contrib/Archive/maptools/maptoo
 
 install.packages("https://cran.r-project.org/src/contrib/Archive/ncdf4.helpers/ncdf4.helpers_0.3-7.tar.gz", repos = NULL, type = "source", dependencies = FALSE)
 
+install.packages("https://cran.r-project.org/src/contrib/BKBreed_0.3.2.tar.gz", repos = NULL, type = "source", dependencies = TRUE)
+
 install.packages("https://cran.r-project.org/src/contrib/rpivotTable_0.4.0.tar.gz", repos = NULL, type = "source", dependencies = TRUE)
 
 
