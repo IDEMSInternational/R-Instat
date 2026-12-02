@@ -65,13 +65,13 @@ Public Class dlgDescribeTwoVariableMoreLikertGraphs
         If bFirstLoad Then
             InitialiseDialog()
             bFirstLoad = False
+            autoTranslate(Me)
         End If
         If bReset Then
             SetDefaults()
         End If
         SetRCodeForControls(bReset)
         bReset = False
-        autoTranslate(Me)
         TestOkEnabled()
     End Sub
 
@@ -171,7 +171,7 @@ Public Class dlgDescribeTwoVariableMoreLikertGraphs
         ucrInputStation.SetDropDownStyleAsNonEditable()
 
         ucrChkLegend.SetText("Legend:")
-        ucrChkLegend.AddToLinkedControls({ucrInputLegendPosition}, {True}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True, bNewLinkedChangeToDefaultState:=True, objNewDefaultState:="None")
+        ucrChkLegend.AddToLinkedControls({ucrInputLegendPosition}, {True}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True, bNewLinkedChangeToDefaultState:=True, objNewDefaultState:="None", bNewLinkedChangeParameterValue:=True)
         ucrInputLegendPosition.SetDropDownStyleAsNonEditable()
         ucrInputLegendPosition.SetParameter(New RParameter("legend.position"))
         ucrInputLegendPosition.SetItems(New Dictionary(Of String, String) From {
@@ -449,16 +449,18 @@ Public Class dlgDescribeTwoVariableMoreLikertGraphs
     End Sub
 
     Private Sub UpdateCutoffBounds()
-        Dim iExcludedCount As Integer = 0
-        If rdoLikert.Checked AndAlso Not String.IsNullOrEmpty(ucrInputExclude.GetText()) AndAlso ucrInputExclude.GetText() <> strNull Then
-            iExcludedCount = 1
-        End If
+        If iNumLevels > 0 Then
+            Dim iExcludedCount As Integer = 0
+            If rdoLikert.Checked AndAlso Not String.IsNullOrEmpty(ucrInputExclude.GetText()) AndAlso ucrInputExclude.GetText() <> strNull Then
+                iExcludedCount = 1
+            End If
 
-        Dim decMaxCutoff As Decimal = Math.Max(0, iNumLevels - iExcludedCount)
-        If ucrNudCutoff.Value > decMaxCutoff Then
-            ucrNudCutoff.Value = decMaxCutoff
+            Dim decMaxCutoff As Decimal = Math.Max(0, iNumLevels - iExcludedCount)
+            If ucrNudCutoff.Value > decMaxCutoff Then
+                ucrNudCutoff.Value = decMaxCutoff
+            End If
+            ucrNudCutoff.Maximum = decMaxCutoff
         End If
-        ucrNudCutoff.Maximum = decMaxCutoff
     End Sub
 
     Private Sub UpdateExcludeItems(lstLevels As List(Of String))
