@@ -950,6 +950,13 @@
       "install_dependencies": true
     }, 
     {
+      "name": "ggvenn",
+      "installed_from": "https://cloud.r-project.org",
+      "type": "win.binary",
+      "priority": 30,
+      "install_dependencies": true
+    },    
+    {
       "name": "ggalt",
       "installed_from": "https://cran.r-project.org/src/contrib/Archive/ggalt/ggalt_0.4.0.tar.gz",
       "type": "source",
