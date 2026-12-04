@@ -171,7 +171,7 @@ Public Class dlgDescribeTwoVariableMoreLikertGraphs
         ucrInputStation.SetDropDownStyleAsNonEditable()
 
         ucrChkLegend.SetText("Legend:")
-        ucrChkLegend.AddToLinkedControls({ucrInputLegendPosition}, {True}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True, bNewLinkedChangeToDefaultState:=True, objNewDefaultState:="None", bNewLinkedChangeParameterValue:=True)
+        ucrChkLegend.AddToLinkedControls({ucrInputLegendPosition}, {True}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True, bNewLinkedChangeToDefaultState:=True, objNewDefaultState:="None")
         ucrInputLegendPosition.SetDropDownStyleAsNonEditable()
         ucrInputLegendPosition.SetParameter(New RParameter("legend.position"))
         ucrInputLegendPosition.SetItems(New Dictionary(Of String, String) From {
@@ -449,18 +449,16 @@ Public Class dlgDescribeTwoVariableMoreLikertGraphs
     End Sub
 
     Private Sub UpdateCutoffBounds()
-        If iNumLevels > 0 Then
-            Dim iExcludedCount As Integer = 0
-            If rdoLikert.Checked AndAlso Not String.IsNullOrEmpty(ucrInputExclude.GetText()) AndAlso ucrInputExclude.GetText() <> strNull Then
-                iExcludedCount = 1
-            End If
-
-            Dim decMaxCutoff As Decimal = Math.Max(0, iNumLevels - iExcludedCount)
-            If ucrNudCutoff.Value > decMaxCutoff Then
-                ucrNudCutoff.Value = decMaxCutoff
-            End If
-            ucrNudCutoff.Maximum = decMaxCutoff
+        Dim iExcludedCount As Integer = 0
+        If rdoLikert.Checked AndAlso Not String.IsNullOrEmpty(ucrInputExclude.GetText()) AndAlso ucrInputExclude.GetText() <> strNull Then
+            iExcludedCount = 1
         End If
+
+        Dim decMaxCutoff As Decimal = Math.Max(0, iNumLevels - iExcludedCount)
+        If ucrNudCutoff.Value > decMaxCutoff Then
+            ucrNudCutoff.Value = decMaxCutoff
+        End If
+        ucrNudCutoff.Maximum = decMaxCutoff
     End Sub
 
     Private Sub UpdateExcludeItems(lstLevels As List(Of String))
@@ -513,14 +511,15 @@ Public Class dlgDescribeTwoVariableMoreLikertGraphs
         End If
     End Sub
 
-    'ggstacked doesn't have built in facet parameters and gglikert and gg_side facets is done via built in facet_grid
+    'gglikert_stacked has no built-in facet parameters, so all its facets are added outside the function.
+    'gglikert and gglikert_side only offer facet_grid (facet_rows/facet_cols), so Facet Wrap is also added outside as + ggplot2::facet_wrap().
     Private Function BuildFacetFunction() As RFunction
         Dim clsFacet As New RFunction
         clsFacet.SetPackageName("ggplot2")
         Select Case ucrInputStation.GetText()
             Case strFacetWrap
                 clsFacet.SetRCommand("facet_wrap")
-                clsFacet.AddParameter("facets", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
+                clsFacet.AddParameter("facets", "~" & ucr1stFactorReceiver.GetVariableNames(bWithQuotes:=False), iPosition:=0, bIncludeArgumentName:=False)
             Case strFacetRow
                 clsFacet.SetRCommand("facet_grid")
                 clsFacet.AddParameter("rows", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
