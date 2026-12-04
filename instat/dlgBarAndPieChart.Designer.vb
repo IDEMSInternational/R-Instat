@@ -490,7 +490,7 @@ Partial Class dlgBarAndPieChart
         Me.lblFacetBy.Location = New System.Drawing.Point(214, 464)
         Me.lblFacetBy.Name = "lblFacetBy"
         Me.lblFacetBy.Size = New System.Drawing.Size(52, 13)
-        Me.lblFacetBy.TabIndex = 69
+        Me.lblFacetBy.TabIndex = 96
         Me.lblFacetBy.Tag = ""
         Me.lblFacetBy.Text = "Facet By:"
         '
@@ -526,7 +526,7 @@ Partial Class dlgBarAndPieChart
         Me.ucrReceiverVenn.Selector = Nothing
         Me.ucrReceiverVenn.Size = New System.Drawing.Size(141, 129)
         Me.ucrReceiverVenn.strNcFilePath = ""
-        Me.ucrReceiverVenn.TabIndex = 96
+        Me.ucrReceiverVenn.TabIndex = 69
         Me.ucrReceiverVenn.ucrSelector = Nothing
         '
         'ucrChkVennCounts
