@@ -167,7 +167,7 @@ Public Class dlgDescribeTwoVariableMoreLikertGraphs
         ucr1stFactorReceiver.SetValuesToIgnore({"."})
         ucr1stFactorReceiver.SetLinkedDisplayControl(lblFacetBy)
 
-        ucrInputStation.SetItems({strFacetWrap, strFacetRow, strFacetCol, strFacetNone})
+        ucrInputStation.SetItems({strFacetCol, strFacetRow, strFacetWrap, strFacetNone})
         ucrInputStation.SetDropDownStyleAsNonEditable()
 
         ucrChkLegend.SetText("Legend:")
@@ -256,7 +256,7 @@ Public Class dlgDescribeTwoVariableMoreLikertGraphs
         clsYScaleDateFunction = GgplotDefaults.clsYScaleDateFunction.Clone()
         clsAnnotateFunction = GgplotDefaults.clsAnnotateFunction.Clone()
 
-        ucrInputStation.SetName(strFacetWrap)
+        ucrInputStation.SetName(strFacetCol)
         ucrNudCutoff.Value = 0
         ucrNudCutoff.Maximum = 0
         ucrNudWrap.Value = 20
@@ -499,11 +499,11 @@ Public Class dlgDescribeTwoVariableMoreLikertGraphs
             clsBaseOperator.RemoveParameterByName("facets")
 
             If Not ucr1stFactorReceiver.IsEmpty AndAlso ucrInputStation.GetText() <> strFacetNone Then
-                If rdoStacked.Checked Then
+                If rdoStacked.Checked OrElse ucrInputStation.GetText() = strFacetWrap Then
                     clsBaseOperator.AddParameter("facets", clsRFunctionParameter:=BuildFacetFunction(), iPosition:=3)
                 Else
                     Select Case ucrInputStation.GetText()
-                        Case strFacetWrap, strFacetRow
+                        Case strFacetRow
                             clsGGLikertFunction.AddParameter("facet_rows", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=50)
                         Case strFacetCol
                             clsGGLikertFunction.AddParameter("facet_cols", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=51)
@@ -520,7 +520,7 @@ Public Class dlgDescribeTwoVariableMoreLikertGraphs
         Select Case ucrInputStation.GetText()
             Case strFacetWrap
                 clsFacet.SetRCommand("facet_wrap")
-                clsFacet.AddParameter("facets", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0, bIncludeArgumentName:=False)
+                clsFacet.AddParameter("facets", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
             Case strFacetRow
                 clsFacet.SetRCommand("facet_grid")
                 clsFacet.AddParameter("rows", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
