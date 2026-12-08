@@ -84,12 +84,42 @@ Public Class dlgBarAndPieChart
     Private clsVennAsDataFrameFunction As New RFunction
     Private clsVennLapplyFunction As New RFunction
     Private clsVennGetColumnsFunction As New RFunction
+    Private clsVennReceiverFunction As New RFunction
+    Private clsVennColNamesFunction As New RFunction
     Private clsVennAnonymousFunction As New RFunction
     Private clsVennAsCharacterFunction As New RFunction
     Private clsVennInOperator As New ROperator
     Private clsVennLevelsVectorFunction As New RFunction
     Private clsVennLevelsFunc As New RFunction
     Private clsVennFillColorFunction As New RFunction
+    Private clsVennIsCharacterFunction As New RFunction
+    Private clsVennIsNaFunction As New RFunction
+    Private clsVennNotNaFunction As New RFunction
+    Private clsVennTrimwsFunction As New RFunction
+    Private clsVennNotEmptyOperator As New ROperator
+    Private clsVennCharAndOperator1 As New ROperator
+    Private clsVennCharAndOperator2 As New ROperator
+    Private clsVennNotCharacterFunction As New RFunction
+    Private clsVennFactorAndOperator As New ROperator
+    Private clsVennOrOperator As New ROperator
+    Private clsVennSelectFunction As New RFunction
+    Private clsVennDataDollarOperator As New ROperator
+    Private clsVennSplitFunction As New RFunction
+    Private clsVennFacetDollarOperator As New ROperator
+    Private clsVennUniqueFunction As New RFunction
+    Private clsVennGgtitleFunction As New RFunction
+    Private clsVennElementTextFunction As New RFunction
+    Private clsVennFacetThemeFunction As New RFunction
+    Private clsVennFacetPlotOperator As New ROperator
+    Private clsVennFacetAnonFunction As New RFunction
+    Private clsVennFacetLapplyFunction As New RFunction
+    Private clsVennPatchworkFunction As New RFunction
+    Private clsVennCharValuesAsCharFunc As New RFunction
+    Private clsVennCharValuesIsNaFunc As New RFunction
+    Private clsVennCharValuesNotNaFunc As New RFunction
+    Private clsVennCharValuesTrimwsFunc As New RFunction
+    Private clsVennCharValuesNotEmptyOp As New ROperator
+    Private clsVennCharValuesAndOp As New ROperator
 
     Private clsFacetFunction As New RFunction
     'Private clsFacetVariablesOperator As New ROperator
@@ -111,12 +141,16 @@ Public Class dlgBarAndPieChart
     Private ReadOnly strFacetRowAndColAll As String = "Facet Row & Col + O"
 
     Private ReadOnly strGgvenn As String = "ggvenn"
+    Private ReadOnly strPatchwork As String = "patchwork"
+    Private ReadOnly strWrapPlots As String = "wrap_plots"
     Private ReadOnly strShowOutsideChecked As String = "show_outside_checked"
     Private ReadOnly strDigitsChecked As String = "digits_checked"
     Private ReadOnly strVennPlot As String = "venn_plot"
     Private ReadOnly strBarPlot As String = "bar_plot"
     Private ReadOnly strColNamesParam As String = "col_names"
     Private ReadOnly strDataNameParam As String = "data_name"
+    Private ReadOnly strVennTextVsNA As String = "Text (non-NA)"
+    Private ReadOnly strCharacterDataType As String = "character"
     Private ReadOnly arrVennTrueLevels As String() = {"Yes", "TRUE", "1"}
 
     Private bNotSubdialogue As Boolean = False
@@ -130,6 +164,9 @@ Public Class dlgBarAndPieChart
     Private strStatSummaryParameterName As String = "stat_summary"
     Private strAdditionalPointsParameterName As String = "add_jitter"
     Private strGeomParameterNames() As String = {strFirstParameterName, strStatSummaryParameterName, strAdditionalPointsParameterName}
+    Private ReadOnly arrFacetOptions As String() = {strFacetWrap, strFacetRow, strFacetCol, strFacetRowAll, strFacetColAll, strFacetRowAndCol, strFacetRowAndColAll, strNone}
+    Private ReadOnly arrVennFacetOptions As String() = {strFacetWrap, strFacetRow, strFacetCol, strNone}
+    Private ReadOnly strShowOutsideParam As String = "show_outside"
 
     Private Sub dlgBarAndPieChart_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         If bFirstLoad Then
@@ -176,7 +213,7 @@ Public Class dlgBarAndPieChart
         ucrPnlOptions.AddFunctionNamesCondition(rdoValue, {"coordpolar", "geom_bar", "geom_text", "geom_lollipop"})
         ucrPnlOptions.AddFunctionNamesCondition(rdoTreeMap, {"geom_treemap", "geom_treemap_text"})
         ucrPnlOptions.AddFunctionNamesCondition(rdoWordCloud, {"geom_text_wordcloud", "scale_size_area"})
-        ucrPnlOptions.AddFunctionNamesCondition(rdoVennDiagram, {strGgvenn})
+        ucrPnlOptions.AddFunctionNamesCondition(rdoVennDiagram, {strGgvenn, strWrapPlots})
 
         ucrPnlOptions.AddToLinkedControls({ucrChkFlipCoordinates, ucrChkPolarCoordinates, ucrReceiverByFactor, ucrInputBarChartPositions, ucrChkAddLabelsText, ucrVariablesAsFactorForBarChart, ucrChkBacktoback}, {rdoFrequency, rdoValue}, bNewLinkedHideIfParameterMissing:=True)
         ucrPnlOptions.AddToLinkedControls({ucrReceiverX, ucrChkReorderValue, ucrInputAddReorder, ucrChkLollipop}, {rdoValue}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
@@ -185,7 +222,8 @@ Public Class dlgBarAndPieChart
         ucrPnlOptions.AddToLinkedControls({ucrReceiverWordcloudAngle, ucrReceiverWordcloudColor, ucrReceiverWordcloudLabel, ucrReceiverWordcloudSize, ucrChkIncreaseSize}, {rdoWordCloud}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
         ucrPnlOptions.AddToLinkedControls({ucrReceiverVenn, ucrChkVennCounts, ucrChkVennPercentages, ucrChkVennShowOutside, ucrChkVennDecimals}, {rdoVennDiagram}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
         ucrPnlOptions.AddToLinkedControls({ucrInputVennFactorLevel}, {rdoVennDiagram}, bNewLinkedHideIfParameterMissing:=True)
-        ucrPnlOptions.AddToLinkedControls({ucr1stFactorReceiver, ucrInputStation, ucrChkLegend}, {rdoFrequency, rdoValue, rdoTreeMap, rdoWordCloud}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
+        ucrPnlOptions.AddToLinkedControls({ucr1stFactorReceiver, ucrInputStation}, {rdoFrequency, rdoValue, rdoTreeMap, rdoWordCloud, rdoVennDiagram}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
+        ucrPnlOptions.AddToLinkedControls({ucrChkLegend}, {rdoFrequency, rdoValue, rdoTreeMap, rdoWordCloud}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
 
         ucrReceiverByFactor.SetLinkedDisplayControl(lblByFactor)
         ucrReceiverX.SetLinkedDisplayControl(lblXvariable)
@@ -260,8 +298,8 @@ Public Class dlgBarAndPieChart
 
         ucrReceiverVenn.SetParameter(New RParameter(strColNamesParam, 1))
         ucrReceiverVenn.Selector = ucrBarChartSelector
-        ucrReceiverVenn.SetIncludedDataTypes({"factor", "logical"})
-        ucrReceiverVenn.strSelectorHeading = "Factors and Logicals"
+        ucrReceiverVenn.SetIncludedDataTypes({"factor", "logical", strCharacterDataType})
+        ucrReceiverVenn.strSelectorHeading = "Factors, Logicals and Characters"
         ucrReceiverVenn.SetParameterIsString()
 
         ucrChkVennCounts.SetText("Counts")
@@ -276,10 +314,10 @@ Public Class dlgBarAndPieChart
         ucrChkVennShowOutside.SetText("Show Outside")
         ucrChkVennShowOutside.SetParameter(New RParameter(strShowOutsideChecked, 1))
         ucrChkVennShowOutside.SetValuesCheckedAndUnchecked("TRUE", "FALSE")
-        ucrChkVennShowOutside.AddToLinkedControls({ucrInputVennShowOutside}, {True}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True, bNewLinkedChangeToDefaultState:=True, objNewDefaultState:="None")
+        ucrChkVennShowOutside.AddToLinkedControls({ucrInputVennShowOutside}, {True}, bNewLinkedAddRemoveParameter:=False, bNewLinkedHideIfParameterMissing:=True, bNewLinkedChangeToDefaultState:=True, objNewDefaultState:=strNone)
 
-        ucrInputVennShowOutside.SetParameter(New RParameter("show_outside", 5))
-        dctVennShowOutside.Add("None", Chr(34) & "none" & Chr(34))
+        ucrInputVennShowOutside.SetParameter(New RParameter(strShowOutsideParam, 5))
+        dctVennShowOutside.Add(strNone, Chr(34) & "none" & Chr(34))
         dctVennShowOutside.Add("Always", Chr(34) & "always" & Chr(34))
         ucrInputVennShowOutside.SetItems(dctVennShowOutside)
         ucrInputVennShowOutside.SetDropDownStyleAsNonEditable()
@@ -463,8 +501,8 @@ Public Class dlgBarAndPieChart
         ucr1stFactorReceiver.SetParameterPosition(0)
         ucr1stFactorReceiver.SetLinkedDisplayControl(lblFacetBy)
 
-        ucrInputStation.SetItems({strFacetWrap, strFacetRow, strFacetCol, strFacetRowAll, strFacetColAll, strFacetRowAndCol, strFacetRowAndColAll, strNone})
         ucrInputStation.SetDropDownStyleAsNonEditable()
+        ucrInputStation.SetItems(arrFacetOptions)
 
         ucrNudMaxSize.SetParameter(New RParameter("max_size", 0))
         ucrChkIncreaseSize.SetText("Increase size")
@@ -543,12 +581,42 @@ Public Class dlgBarAndPieChart
         clsVennAsDataFrameFunction = New RFunction
         clsVennLapplyFunction = New RFunction
         clsVennGetColumnsFunction = New RFunction
+        clsVennReceiverFunction = New RFunction
+        clsVennColNamesFunction = New RFunction
         clsVennAnonymousFunction = New RFunction
         clsVennAsCharacterFunction = New RFunction
         clsVennInOperator = New ROperator
         clsVennLevelsVectorFunction = New RFunction
         clsVennLevelsFunc = New RFunction
         clsVennFillColorFunction = New RFunction
+        clsVennIsCharacterFunction = New RFunction
+        clsVennIsNaFunction = New RFunction
+        clsVennNotNaFunction = New RFunction
+        clsVennTrimwsFunction = New RFunction
+        clsVennNotEmptyOperator = New ROperator
+        clsVennCharAndOperator1 = New ROperator
+        clsVennCharAndOperator2 = New ROperator
+        clsVennNotCharacterFunction = New RFunction
+        clsVennFactorAndOperator = New ROperator
+        clsVennOrOperator = New ROperator
+        clsVennSelectFunction = New RFunction
+        clsVennDataDollarOperator = New ROperator
+        clsVennSplitFunction = New RFunction
+        clsVennFacetDollarOperator = New ROperator
+        clsVennUniqueFunction = New RFunction
+        clsVennGgtitleFunction = New RFunction
+        clsVennElementTextFunction = New RFunction
+        clsVennFacetThemeFunction = New RFunction
+        clsVennFacetPlotOperator = New ROperator
+        clsVennFacetAnonFunction = New RFunction
+        clsVennFacetLapplyFunction = New RFunction
+        clsVennPatchworkFunction = New RFunction
+        clsVennCharValuesAsCharFunc = New RFunction
+        clsVennCharValuesIsNaFunc = New RFunction
+        clsVennCharValuesNotNaFunc = New RFunction
+        clsVennCharValuesTrimwsFunc = New RFunction
+        clsVennCharValuesNotEmptyOp = New ROperator
+        clsVennCharValuesAndOp = New ROperator
 
         ucrBase.clsRsyntax.ClearCodes()
         ucrInputStation.SetName(strFacetWrap)
@@ -730,6 +798,37 @@ Public Class dlgBarAndPieChart
         clsVennGetColumnsFunction.SetRCommand(frmMain.clsRLink.strInstatDataObject & "$get_columns_from_data")
         clsVennGetColumnsFunction.AddParameter("force_as_data_frame", "TRUE", iPosition:=2)
 
+        clsVennColNamesFunction.SetRCommand("c")
+
+        clsVennIsCharacterFunction.SetRCommand("is.character")
+        clsVennIsCharacterFunction.AddParameter("x", "x", bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennIsNaFunction.SetRCommand("is.na")
+        clsVennIsNaFunction.AddParameter("x", "x", bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennNotNaFunction.SetRCommand("!")
+        clsVennNotNaFunction.AddParameter("x", clsRFunctionParameter:=clsVennIsNaFunction, bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennTrimwsFunction.SetRCommand("trimws")
+        clsVennTrimwsFunction.AddParameter("x", "x", bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennNotEmptyOperator.SetOperation("!=")
+        clsVennNotEmptyOperator.AddParameter("left", clsRFunctionParameter:=clsVennTrimwsFunction, iPosition:=0)
+        clsVennNotEmptyOperator.AddParameter("right", Chr(34) & Chr(34), iPosition:=1)
+        clsVennNotEmptyOperator.bBrackets = False
+
+        clsVennCharAndOperator1.SetOperation("&")
+        clsVennCharAndOperator1.AddParameter("left", clsRFunctionParameter:=clsVennIsCharacterFunction, iPosition:=0)
+        clsVennCharAndOperator1.AddParameter("right", clsRFunctionParameter:=clsVennNotNaFunction, iPosition:=1)
+        clsVennCharAndOperator1.bBrackets = False
+
+        clsVennCharAndOperator2.SetOperation("&")
+        clsVennCharAndOperator2.AddParameter("left", clsROperatorParameter:=clsVennCharAndOperator1, iPosition:=0)
+        clsVennCharAndOperator2.AddParameter("right", clsROperatorParameter:=clsVennNotEmptyOperator, iPosition:=1)
+
+        clsVennNotCharacterFunction.SetRCommand("!")
+        clsVennNotCharacterFunction.AddParameter("x", clsRFunctionParameter:=clsVennIsCharacterFunction, bIncludeArgumentName:=False, iPosition:=0)
+
         clsVennAsCharacterFunction.SetRCommand("as.character")
         clsVennAsCharacterFunction.AddParameter("x", "x", bIncludeArgumentName:=False, iPosition:=0)
 
@@ -743,8 +842,39 @@ Public Class dlgBarAndPieChart
         clsVennInOperator.AddParameter("right", clsRFunctionParameter:=clsVennLevelsVectorFunction, iPosition:=1)
         clsVennInOperator.bBrackets = False
 
+        clsVennFactorAndOperator.SetOperation("&")
+        clsVennFactorAndOperator.AddParameter("left", clsRFunctionParameter:=clsVennNotCharacterFunction, iPosition:=0)
+        clsVennFactorAndOperator.AddParameter("right", clsROperatorParameter:=clsVennInOperator, iPosition:=1)
+
+        clsVennOrOperator.SetOperation("|")
+        clsVennOrOperator.AddParameter("left", clsROperatorParameter:=clsVennCharAndOperator2, iPosition:=0)
+        clsVennOrOperator.AddParameter("right", clsROperatorParameter:=clsVennFactorAndOperator, iPosition:=1)
+        clsVennOrOperator.bBrackets = False
+
+        clsVennCharValuesAsCharFunc.SetRCommand("as.character")
+        clsVennCharValuesAsCharFunc.AddParameter("x", "x", bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennCharValuesIsNaFunc.SetRCommand("is.na")
+        clsVennCharValuesIsNaFunc.AddParameter("x", clsRFunctionParameter:=clsVennCharValuesAsCharFunc, bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennCharValuesNotNaFunc.SetRCommand("!")
+        clsVennCharValuesNotNaFunc.AddParameter("x", clsRFunctionParameter:=clsVennCharValuesIsNaFunc, bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennCharValuesTrimwsFunc.SetRCommand("trimws")
+        clsVennCharValuesTrimwsFunc.AddParameter("x", clsRFunctionParameter:=clsVennCharValuesAsCharFunc, bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennCharValuesNotEmptyOp.SetOperation("!=")
+        clsVennCharValuesNotEmptyOp.AddParameter("left", clsRFunctionParameter:=clsVennCharValuesTrimwsFunc, bIncludeArgumentName:=False, iPosition:=0)
+        clsVennCharValuesNotEmptyOp.AddParameter("right", Chr(34) & Chr(34), bIncludeArgumentName:=False, iPosition:=1)
+        clsVennCharValuesNotEmptyOp.bBrackets = False
+
+        clsVennCharValuesAndOp.SetOperation("&")
+        clsVennCharValuesAndOp.AddParameter("left", clsRFunctionParameter:=clsVennCharValuesNotNaFunc, bIncludeArgumentName:=False, iPosition:=0)
+        clsVennCharValuesAndOp.AddParameter("right", clsROperatorParameter:=clsVennCharValuesNotEmptyOp, bIncludeArgumentName:=False, iPosition:=1)
+        clsVennCharValuesAndOp.bBrackets = False
+
         clsVennAnonymousFunction.SetRCommand("function(x)")
-        clsVennAnonymousFunction.AddParameter("body", clsROperatorParameter:=clsVennInOperator, bIncludeArgumentName:=False, iPosition:=0)
+        clsVennAnonymousFunction.AddParameter("body", clsROperatorParameter:=clsVennOrOperator, bIncludeArgumentName:=False, iPosition:=0)
 
         clsVennLapplyFunction.SetRCommand("lapply")
         clsVennLapplyFunction.AddParameter("FUN", clsRFunctionParameter:=clsVennAnonymousFunction, bIncludeArgumentName:=False, iPosition:=1)
@@ -765,11 +895,64 @@ Public Class dlgBarAndPieChart
         clsGgvennFunction.AddParameter("show_percentage", "TRUE", iPosition:=2)
         clsGgvennFunction.AddParameter("digits", "0", iPosition:=3)
         clsGgvennFunction.AddParameter("show_set_totals", Chr(34) & "c" & Chr(34), iPosition:=4)
+        clsGgvennFunction.AddParameter(strShowOutsideParam, Chr(34) & "none" & Chr(34), iPosition:=5)
         clsGgvennFunction.AddParameter("fill_color", clsRFunctionParameter:=clsVennFillColorFunction, iPosition:=6)
         clsGgvennFunction.AddParameter("fill_alpha", "0.5", iPosition:=7)
         clsGgvennFunction.AddParameter("stroke_size", "0.8", iPosition:=8)
         clsGgvennFunction.AddParameter("set_name_size", "5", iPosition:=9)
         clsGgvennFunction.AddParameter("text_size", "4", iPosition:=10)
+
+        clsVennSelectFunction.SetPackageName("dplyr")
+        clsVennSelectFunction.SetRCommand("select")
+        clsVennSelectFunction.AddParameter("data", "d", bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennDataDollarOperator.SetOperation("$")
+        clsVennDataDollarOperator.bSpaceAroundOperation = False
+        clsVennDataDollarOperator.bBrackets = False
+
+        clsVennSplitFunction.SetRCommand("split")
+        clsVennSplitFunction.AddParameter("x", clsRFunctionParameter:=clsVennGetColumnsFunction, bIncludeArgumentName:=False, iPosition:=0)
+        clsVennSplitFunction.AddParameter("f", clsROperatorParameter:=clsVennDataDollarOperator, bIncludeArgumentName:=False, iPosition:=1)
+        clsVennSplitFunction.AddParameter("drop", "TRUE", iPosition:=2)
+
+        clsVennFacetDollarOperator.SetOperation("$")
+        clsVennFacetDollarOperator.AddParameter("left", "d", iPosition:=0)
+        clsVennFacetDollarOperator.bSpaceAroundOperation = False
+        clsVennFacetDollarOperator.bBrackets = False
+
+        clsVennUniqueFunction.SetRCommand("unique")
+        clsVennUniqueFunction.AddParameter("x", clsROperatorParameter:=clsVennFacetDollarOperator, bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennGgtitleFunction.SetPackageName("ggplot2")
+        clsVennGgtitleFunction.SetRCommand("ggtitle")
+        clsVennGgtitleFunction.AddParameter("label", clsRFunctionParameter:=clsVennUniqueFunction, bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennElementTextFunction.SetPackageName("ggplot2")
+        clsVennElementTextFunction.SetRCommand("element_text")
+        clsVennElementTextFunction.AddParameter("hjust", "0.5", iPosition:=0)
+        clsVennElementTextFunction.AddParameter("face", Chr(34) & "bold" & Chr(34), iPosition:=1)
+        clsVennElementTextFunction.AddParameter("size", "14", iPosition:=2)
+
+        clsVennFacetThemeFunction.SetPackageName("ggplot2")
+        clsVennFacetThemeFunction.SetRCommand("theme")
+        clsVennFacetThemeFunction.AddParameter("plot.title", clsRFunctionParameter:=clsVennElementTextFunction, iPosition:=0)
+
+        clsVennFacetPlotOperator.SetOperation("+")
+        clsVennFacetPlotOperator.AddParameter("ggvenn", clsRFunctionParameter:=clsGgvennFunction, iPosition:=0)
+        clsVennFacetPlotOperator.AddParameter("ggtitle", clsRFunctionParameter:=clsVennGgtitleFunction, iPosition:=1)
+        clsVennFacetPlotOperator.AddParameter("theme", clsRFunctionParameter:=clsVennFacetThemeFunction, iPosition:=2)
+        clsVennFacetPlotOperator.bBrackets = False
+
+        clsVennFacetAnonFunction.SetRCommand("function(d)")
+        clsVennFacetAnonFunction.AddParameter("body", clsROperatorParameter:=clsVennFacetPlotOperator, bIncludeArgumentName:=False, iPosition:=0)
+
+        clsVennFacetLapplyFunction.SetRCommand("lapply")
+        clsVennFacetLapplyFunction.AddParameter("X", clsRFunctionParameter:=clsVennSplitFunction, bIncludeArgumentName:=False, iPosition:=0)
+        clsVennFacetLapplyFunction.AddParameter("FUN", clsRFunctionParameter:=clsVennFacetAnonFunction, bIncludeArgumentName:=False, iPosition:=1)
+
+        clsVennPatchworkFunction.SetPackageName(strPatchwork)
+        clsVennPatchworkFunction.SetRCommand(strWrapPlots)
+        clsVennPatchworkFunction.AddParameter("plots", clsRFunctionParameter:=clsVennFacetLapplyFunction, bIncludeArgumentName:=False, iPosition:=0)
 
         clsLabsFunction = GgplotDefaults.clsDefaultLabs.Clone()
         clsXlabFunction = GgplotDefaults.clsXlabTitleFunction.Clone()
@@ -837,7 +1020,7 @@ Public Class dlgBarAndPieChart
         ucrInputWidth.SetRCode(clsRgeomBarFunction, bReset)
         ucr1stFactorReceiver.SetRCode(clsRowVarsFunction, bReset)
 
-        ucrReceiverVenn.SetRCode(clsVennGetColumnsFunction, bReset)
+        ucrReceiverVenn.SetRCode(clsVennReceiverFunction, bReset)
         ucrChkVennCounts.SetRCode(clsGgvennFunction, bReset)
         ucrChkVennPercentages.SetRCode(clsGgvennFunction, bReset)
         ucrInputVennShowOutside.SetRCode(clsGgvennFunction, bReset)
@@ -868,7 +1051,11 @@ Public Class dlgBarAndPieChart
         ElseIf rdoWordCloud.Checked Then
             bEnableOk = Not ucrReceiverWordcloudLabel.IsEmpty AndAlso Not ucrReceiverWordcloudSize.IsEmpty
         ElseIf rdoVennDiagram.Checked Then
-            bEnableOk = ucrReceiverVenn.Count() >= 2
+            Dim bHasDistinctFacet As Boolean = True
+            If IsVennFaceted() Then
+                bHasDistinctFacet = Not ucrReceiverVenn.GetVariableNamesAsList().Contains(ucr1stFactorReceiver.GetVariableNames(False))
+            End If
+            bEnableOk = ucrReceiverVenn.Count() >= 2 AndAlso bHasDistinctFacet
         End If
         ucrBase.OKEnabled(ucrSaveBar.IsComplete AndAlso bEnableOk)
     End Sub
@@ -997,6 +1184,7 @@ Public Class dlgBarAndPieChart
     End Sub
 
     Private Sub EnableDisablesOptions()
+        cmdOptions.Enabled = Not rdoVennDiagram.Checked
         toolStripMenuItemBarchartOptions.Enabled = rdoFrequency.Checked OrElse rdoValue.Checked
         toolStripMenuItemTextOptions.Enabled = ucrChkAddLabelsText.Checked AndAlso (rdoValue.Checked OrElse rdoFrequency.Checked)
         toolStripMenuItemTreemapTextOptionsOptions.Enabled = ucrChkAddLabelsTreemap.Checked AndAlso rdoTreeMap.Checked
@@ -1008,9 +1196,11 @@ Public Class dlgBarAndPieChart
     Private Sub SetDialogOptions()
         If Not rdoVennDiagram.Checked Then
             clsBaseOperator.RemoveParameterByName(strGgvenn)
+            clsBaseOperator.RemoveParameterByName(strPatchwork)
             If Not clsBaseOperator.ContainsParameter(GgplotDefaults.clsDefaultThemeParameter.strArgumentName) Then
                 clsBaseOperator.AddParameter(GgplotDefaults.clsDefaultThemeParameter.Clone())
             End If
+            AddRemoveFacets()
         End If
         If rdoValue.Checked Or rdoFrequency.Checked Then
             clsBaseOperator.AddParameter("ggplot", clsRFunctionParameter:=clsRggplotFunction, iPosition:=0)
@@ -1047,8 +1237,27 @@ Public Class dlgBarAndPieChart
         End If
     End Sub
 
+    Private Function IsVennFaceted() As Boolean
+        Return rdoVennDiagram.Checked AndAlso Not ucr1stFactorReceiver.IsEmpty AndAlso ucrInputStation.GetText() <> strNone
+    End Function
+
+    Private Sub SetFacetStationItems()
+        Dim arrItems As String() = If(rdoVennDiagram.Checked, arrVennFacetOptions, arrFacetOptions)
+        If ucrInputStation.cboInput.Items.Count <> arrItems.Length Then
+            Dim strSelected As String = ucrInputStation.GetText()
+            bUpdateComboOptions = False
+            Try
+                ucrInputStation.SetItems(arrItems)
+                ucrInputStation.SetName(If(arrItems.Contains(strSelected), strSelected, strFacetWrap))
+            Finally
+                bUpdateComboOptions = True
+            End Try
+        End If
+    End Sub
+
     Private Sub SetVennLevels(Optional strLevel As String = "")
-        Dim arrLevels As String() = If(String.IsNullOrEmpty(strLevel), arrVennTrueLevels, {strLevel})
+        Dim bUseDefaultLevels As Boolean = String.IsNullOrEmpty(strLevel) OrElse strLevel = strVennTextVsNA
+        Dim arrLevels As String() = If(bUseDefaultLevels, arrVennTrueLevels, {strLevel})
         clsVennLevelsVectorFunction.ClearParameters()
         For i As Integer = 0 To arrLevels.Length - 1
             clsVennLevelsVectorFunction.AddParameter(i.ToString(), Chr(34) & arrLevels(i) & Chr(34), bIncludeArgumentName:=False, iPosition:=i)
@@ -1060,15 +1269,53 @@ Public Class dlgBarAndPieChart
         If Not String.IsNullOrEmpty(strDataName) Then
             clsVennGetColumnsFunction.AddParameter(strDataNameParam, Chr(34) & strDataName & Chr(34), iPosition:=0)
             clsVennGetColumnsFunction.SetAssignTo(strDataName)
+            clsVennDataDollarOperator.AddParameter("left", strDataName, iPosition:=0)
         Else
             clsVennGetColumnsFunction.RemoveParameterByName(strDataNameParam)
             clsVennGetColumnsFunction.RemoveAssignTo()
+            clsVennDataDollarOperator.RemoveParameterByName("left")
         End If
+    End Sub
+
+    Private Sub UpdateVennColumnNames()
+        Dim lstColumns As List(Of String) = ucrReceiverVenn.GetVariableNamesAsList()
+        Dim strFacetVar As String = ucr1stFactorReceiver.GetVariableNames(False)
+        clsVennColNamesFunction.ClearParameters()
+        For i As Integer = 0 To lstColumns.Count - 1
+            clsVennColNamesFunction.AddParameter(i.ToString(), Chr(34) & lstColumns(i) & Chr(34), bIncludeArgumentName:=False, iPosition:=i)
+        Next
+        If IsVennFaceted() AndAlso Not String.IsNullOrEmpty(strFacetVar) AndAlso Not lstColumns.Contains(strFacetVar) Then
+            clsVennColNamesFunction.AddParameter(lstColumns.Count.ToString(), Chr(34) & strFacetVar & Chr(34), bIncludeArgumentName:=False, iPosition:=lstColumns.Count)
+        End If
+        clsVennGetColumnsFunction.AddParameter(strColNamesParam, clsRFunctionParameter:=clsVennColNamesFunction, iPosition:=1)
     End Sub
 
     Private Sub UpdateVennParameters()
         UpdateVennDataName()
+        UpdateVennColumnNames()
         SetVennLevels(ucrInputVennFactorLevel.GetText())
+        SetVennColumnTest()
+        If IsVennFaceted() Then
+            Dim strFacetVar As String = ucr1stFactorReceiver.GetVariableNames(False)
+            clsVennSelectFunction.AddParameter("col", "-" & strFacetVar, bIncludeArgumentName:=False, iPosition:=1)
+            clsVennDataDollarOperator.AddParameter("right", strFacetVar, iPosition:=1)
+            clsVennFacetDollarOperator.AddParameter("right", strFacetVar, iPosition:=1)
+            clsVennLapplyFunction.AddParameter("X", clsRFunctionParameter:=clsVennSelectFunction, bIncludeArgumentName:=False, iPosition:=0)
+            Select Case ucrInputStation.GetText()
+                Case strFacetRow, strFacetRowAll
+                    clsVennPatchworkFunction.AddParameter("ncol", "1", iPosition:=1)
+                    clsVennPatchworkFunction.RemoveParameterByName("nrow")
+                Case strFacetCol, strFacetColAll
+                    clsVennPatchworkFunction.AddParameter("nrow", "1", iPosition:=1)
+                    clsVennPatchworkFunction.RemoveParameterByName("ncol")
+                Case Else
+                    clsVennPatchworkFunction.RemoveParameterByName("ncol")
+                    clsVennPatchworkFunction.RemoveParameterByName("nrow")
+            End Select
+        Else
+            clsVennSelectFunction.RemoveParameterByName("col")
+            clsVennLapplyFunction.AddParameter("X", clsRFunctionParameter:=clsVennGetColumnsFunction, bIncludeArgumentName:=False, iPosition:=0)
+        End If
     End Sub
 
     Private Function GetVennFactorLevels(strDataName As String, strColumn As String) As String()
@@ -1085,19 +1332,53 @@ Public Class dlgBarAndPieChart
         Return expLevels.AsCharacter().ToArray()
     End Function
 
+    Private Function GetVennCharacterValues(strDataName As String, strColumn As String) As String()
+        Dim strEscapedData As String = strDataName.Replace("""", "\""").Replace("\", "\\")
+        Dim strEscapedCol As String = strColumn.Replace("""", "\""").Replace("\", "\\")
+        Dim strScript As String = "local({ vals <- trimws(as.character(" & frmMain.clsRLink.strInstatDataObject & "$get_columns_from_data(data_name = """ & strEscapedData & """, col_names = """ & strEscapedCol & """, force_as_data_frame = TRUE)[[1]])); vals <- vals[!is.na(vals) & vals != """"]; unique(vals) })"
+        Dim expValues As SymbolicExpression = frmMain.clsRLink.RunInternalScriptGetValue(strScript, bSilent:=True)
+        If expValues Is Nothing OrElse expValues.Type = Internals.SymbolicExpressionType.Null Then
+            Return New String() {}
+        End If
+        Return expValues.AsCharacter().ToArray()
+    End Function
+
     Private Sub PopulateVennFactorLevels()
         Dim strDataName As String = ucrBarChartSelector.ucrAvailableDataFrames.cboAvailableDataFrames.Text
         bPopulatingVennLevels = True
-        ucrInputVennFactorLevel.cboInput.Items.Clear()
-        If ucrReceiverVenn.Count() > 0 AndAlso Not String.IsNullOrEmpty(strDataName) Then
-            Dim strFirstVar As String = ucrReceiverVenn.GetVariableNamesAsList()(0)
-            Dim arrLevels As String() = GetVennFactorLevels(strDataName, strFirstVar)
-            If arrLevels.Length > 0 Then
-                ucrInputVennFactorLevel.SetItems(arrLevels)
-                ucrInputVennFactorLevel.SetName(GetVennLevelToSelect(arrLevels))
+        Try
+            ucrInputVennFactorLevel.cboInput.Items.Clear()
+            If ucrReceiverVenn.Count() > 0 AndAlso Not String.IsNullOrEmpty(strDataName) Then
+                Dim lstVars As List(Of String) = ucrReceiverVenn.GetVariableNamesAsList()
+                Dim dctTypes As Dictionary(Of String, String) = lstVars.ToDictionary(Function(strCol) strCol, Function(strCol) frmMain.clsRLink.GetDataType(strDataName, strCol))
+                Dim strNonCharVar As String = lstVars.FirstOrDefault(Function(strCol) dctTypes(strCol) <> strCharacterDataType)
+                If Not String.IsNullOrEmpty(strNonCharVar) Then
+                    Dim arrLevels As String() = GetVennFactorLevels(strDataName, strNonCharVar)
+                    If arrLevels.Length > 0 Then
+                        ucrInputVennFactorLevel.Enabled = True
+                        ucrInputVennFactorLevel.SetItems(arrLevels)
+                        ucrInputVennFactorLevel.SetName(GetVennLevelToSelect(arrLevels))
+                    End If
+                Else
+                    Dim lstCharOptions As New List(Of String) From {strVennTextVsNA}
+                    For Each strCol As String In lstVars
+                        For Each strVal As String In GetVennCharacterValues(strDataName, strCol)
+                            If Not lstCharOptions.Contains(strVal) Then
+                                lstCharOptions.Add(strVal)
+                            End If
+                        Next
+                    Next
+                    Dim arrCharOptions As String() = lstCharOptions.ToArray()
+                    ucrInputVennFactorLevel.SetItems(arrCharOptions)
+                    ucrInputVennFactorLevel.SetName(GetVennCharacterLevelToSelect(arrCharOptions))
+                    ucrInputVennFactorLevel.Enabled = True
+                End If
+            Else
+                ucrInputVennFactorLevel.Enabled = True
             End If
-        End If
-        bPopulatingVennLevels = False
+        Finally
+            bPopulatingVennLevels = False
+        End Try
     End Sub
 
     'Keeps the user's chosen level 
@@ -1109,22 +1390,62 @@ Public Class dlgBarAndPieChart
         Return If(strTrueLevel, arrLevels(arrLevels.Length - 1))
     End Function
 
+    Private Function GetVennCharacterLevelToSelect(arrOptions As String()) As String
+        If Not String.IsNullOrEmpty(strVennFactorLevel) AndAlso strVennFactorLevel <> strVennTextVsNA AndAlso arrOptions.Contains(strVennFactorLevel) Then
+            Return strVennFactorLevel
+        End If
+        Return strVennTextVsNA
+    End Function
+
+    Private Sub SetVennColumnTest()
+        Dim strDataName As String = ucrBarChartSelector.ucrAvailableDataFrames.cboAvailableDataFrames.Text
+        Dim lstColumns As List(Of String) = ucrReceiverVenn.GetVariableNamesAsList()
+        If String.IsNullOrEmpty(strDataName) OrElse lstColumns.Count = 0 Then
+            clsVennAnonymousFunction.AddParameter("body", clsROperatorParameter:=clsVennInOperator, bIncludeArgumentName:=False, iPosition:=0)
+            Exit Sub
+        End If
+        Dim iCharacterCount As Integer = lstColumns.Where(Function(strCol) frmMain.clsRLink.GetDataType(strDataName, strCol) = strCharacterDataType).Count()
+        If iCharacterCount = 0 Then
+            clsVennAnonymousFunction.AddParameter("body", clsROperatorParameter:=clsVennInOperator, bIncludeArgumentName:=False, iPosition:=0)
+        ElseIf iCharacterCount = lstColumns.Count Then
+            Dim strSelectedLevel As String = ucrInputVennFactorLevel.GetText()
+            If Not String.IsNullOrEmpty(strSelectedLevel) AndAlso strSelectedLevel <> strVennTextVsNA Then
+                clsVennAnonymousFunction.AddParameter("body", clsROperatorParameter:=clsVennInOperator, bIncludeArgumentName:=False, iPosition:=0)
+            Else
+                clsVennAnonymousFunction.AddParameter("body", clsROperatorParameter:=clsVennCharValuesAndOp, bIncludeArgumentName:=False, iPosition:=0)
+            End If
+        Else
+            clsVennAnonymousFunction.AddParameter("body", clsROperatorParameter:=clsVennOrOperator, bIncludeArgumentName:=False, iPosition:=0)
+        End If
+    End Sub
+
     Private Sub RemoveNonVennLayers()
-        For Each strLayer As String In {"ggplot", "geom_bar", "geom_lollipop", "geom_text", "geom_treemap", "geom_treemap_text", "geom_text_wordcloud", "scale_size_area", "facets", "theme"}
+        For Each strLayer As String In {"ggplot", "geom_bar", "geom_lollipop", "geom_text", "geom_treemap", "geom_treemap_text", "geom_text_wordcloud", "scale_size_area", "facets", "theme", strGgvenn, strPatchwork}
             clsBaseOperator.RemoveParameterByName(strLayer)
         Next
     End Sub
 
-    Private Sub ucrReceiverVenn_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrReceiverVenn.ControlValueChanged
+    Private Sub RefreshVennState()
         PopulateVennFactorLevels()
         If rdoVennDiagram.Checked Then
             UpdateVennParameters()
         End If
     End Sub
 
+    Private Sub ucrReceiverVenn_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrReceiverVenn.ControlValueChanged
+        RefreshVennState()
+        If rdoVennDiagram.Checked Then
+            ucrReceiverVenn.SetMeAsReceiver()
+        End If
+    End Sub
+
     Private Sub ucrInputVennFactorLevel_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrInputVennFactorLevel.ControlValueChanged
-        If Not bPopulatingVennLevels AndAlso Not String.IsNullOrEmpty(ucrInputVennFactorLevel.GetText()) Then
-            strVennFactorLevel = ucrInputVennFactorLevel.GetText()
+        Dim strSelectedText As String = ucrInputVennFactorLevel.GetText()
+        If Not bPopulatingVennLevels AndAlso Not String.IsNullOrEmpty(strSelectedText) Then
+            strVennFactorLevel = If(strSelectedText <> strVennTextVsNA, strSelectedText, "")
+            If rdoVennDiagram.Checked Then
+                UpdateVennParameters()
+            End If
         End If
     End Sub
 
@@ -1347,6 +1668,7 @@ Public Class dlgBarAndPieChart
             clsBaseOperator.RemoveParameterByName("geom_treemap_text")
             clsBaseOperator.RemoveParameterByName("geom_text_wordcloud")
             clsBaseOperator.RemoveParameterByName(strGgvenn)
+            clsBaseOperator.RemoveParameterByName(strPatchwork)
             If ucrReceiverX.IsEmpty Then
                 clsBarAesFunction.AddParameter("x", Chr(34) & Chr(34), iPosition:=0)
                 clsPieAesFunction.AddParameter("x", Chr(34) & Chr(34), iPosition:=0)
@@ -1395,6 +1717,7 @@ Public Class dlgBarAndPieChart
             clsBaseOperator.RemoveParameterByName("geom_treemap")
             clsBaseOperator.RemoveParameterByName("geom_text_wordcloud")
             clsBaseOperator.RemoveParameterByName(strGgvenn)
+            clsBaseOperator.RemoveParameterByName(strPatchwork)
             If Not clsBaseOperator.ContainsParameter(GgplotDefaults.clsDefaultThemeParameter.strArgumentName) Then
                 clsBaseOperator.AddParameter(GgplotDefaults.clsDefaultThemeParameter.Clone())
             End If
@@ -1403,6 +1726,7 @@ Public Class dlgBarAndPieChart
             clsBaseOperator.RemoveParameterByName("geom_text")
             clsBaseOperator.RemoveParameterByName("geom_text_wordcloud")
             clsBaseOperator.RemoveParameterByName(strGgvenn)
+            clsBaseOperator.RemoveParameterByName(strPatchwork)
             clsRggplotFunction.AddParameter("mapping", clsRFunctionParameter:=clsGeomTreemapAesFunction, iPosition:=1)
             clsBaseOperator.AddParameter("geom_treemap", clsRFunctionParameter:=clsGeomTreemapFunction, iPosition:=2)
         ElseIf rdoWordCloud.Checked Then
@@ -1410,6 +1734,7 @@ Public Class dlgBarAndPieChart
             clsBaseOperator.RemoveParameterByName("geom_treemap_text")
             clsBaseOperator.RemoveParameterByName("geom_bar")
             clsBaseOperator.RemoveParameterByName(strGgvenn)
+            clsBaseOperator.RemoveParameterByName(strPatchwork)
             clsRggplotFunction.AddParameter("mapping", clsRFunctionParameter:=clsGeomTextWordcloudAesFunction, iPosition:=1)
             clsBaseOperator.AddParameter("geom_text_wordcloud", clsRFunctionParameter:=clsGeomTextWordcloudFunction, iPosition:=2)
             If ucrChkIncreaseSize.Checked Then
@@ -1419,7 +1744,12 @@ Public Class dlgBarAndPieChart
             End If
         ElseIf rdoVennDiagram.Checked Then
             RemoveNonVennLayers()
-            clsBaseOperator.AddParameter(strGgvenn, clsRFunctionParameter:=clsGgvennFunction, iPosition:=0)
+            UpdateVennParameters()
+            If IsVennFaceted() Then
+                clsBaseOperator.AddParameter(strPatchwork, clsRFunctionParameter:=clsVennPatchworkFunction, iPosition:=0)
+            Else
+                clsBaseOperator.AddParameter(strGgvenn, clsRFunctionParameter:=clsGgvennFunction, iPosition:=0)
+            End If
         End If
         UpdateParameter()
     End Sub
@@ -1447,8 +1777,11 @@ Public Class dlgBarAndPieChart
             AndAlso ucrInputStation.GetText() = strChangedText Then
 
                 bUpdateComboOptions = False
-                ucrInputStation.SetName(strNone)
-                bUpdateComboOptions = True
+                Try
+                    ucrInputStation.SetName(strNone)
+                Finally
+                    bUpdateComboOptions = True
+                End Try
             End If
             If (strChangedText = strFacetWrap AndAlso
             (ucrInputStation.GetText = strFacetRow OrElse ucrInputStation.GetText = strFacetRowAll _
@@ -1498,71 +1831,75 @@ Public Class dlgBarAndPieChart
             Exit Sub
         End If
 
-        clsBaseOperator.RemoveParameterByName("facets")
-
-        If Not ucr1stFactorReceiver.IsEmpty Then
-            Select Case ucrInputStation.GetText()
-                Case strFacetWrap
-                    bWrap = True
-                Case strFacetCol
-                    bCol = True
-                Case strFacetRow
-                    bRow = True
-                Case strFacetColAll
-                    bColAll = True
-                Case strFacetRowAll
-                    bRowAll = True
-                Case strFacetRowAndCol
-                    bRowsAndCols = True
-                Case strFacetRowAndColAll
-                    bRowsAndColsAll = True
-            End Select
-        End If
-        If bWrap OrElse bRow OrElse bCol OrElse bColAll OrElse bRowAll OrElse bRowsAndCols OrElse bRowsAndColsAll Then
-            clsBaseOperator.AddParameter("facets", clsRFunctionParameter:=clsFacetFunction)
-        End If
-        If bWrap Then
-            clsFacetFunction.SetRCommand("facet_wrap")
-            clsFacetFunction.AddParameter("facets", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
-            clsFacetFunction.RemoveParameterByName("rows")
-            clsFacetFunction.RemoveParameterByName("cols")
+        If rdoVennDiagram.Checked Then
+            ChangeParameterName()
         Else
-            clsFacetFunction.RemoveParameterByName("facets")
-        End If
+            clsBaseOperator.RemoveParameterByName("facets")
 
-        If bRow OrElse bCol OrElse bRowAll OrElse bColAll OrElse bRowsAndCols OrElse bRowsAndColsAll Then
-            clsFacetFunction.SetRCommand("facet_grid")
-            clsFacetFunction.RemoveParameterByName("facets")
-        End If
+            If Not ucr1stFactorReceiver.IsEmpty Then
+                Select Case ucrInputStation.GetText()
+                    Case strFacetWrap
+                        bWrap = True
+                    Case strFacetCol
+                        bCol = True
+                    Case strFacetRow
+                        bRow = True
+                    Case strFacetColAll
+                        bColAll = True
+                    Case strFacetRowAll
+                        bRowAll = True
+                    Case strFacetRowAndCol
+                        bRowsAndCols = True
+                    Case strFacetRowAndColAll
+                        bRowsAndColsAll = True
+                End Select
+            End If
+            If bWrap OrElse bRow OrElse bCol OrElse bColAll OrElse bRowAll OrElse bRowsAndCols OrElse bRowsAndColsAll Then
+                clsBaseOperator.AddParameter("facets", clsRFunctionParameter:=clsFacetFunction)
+            End If
+            If bWrap Then
+                clsFacetFunction.SetRCommand("facet_wrap")
+                clsFacetFunction.AddParameter("facets", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
+                clsFacetFunction.RemoveParameterByName("rows")
+                clsFacetFunction.RemoveParameterByName("cols")
+            Else
+                clsFacetFunction.RemoveParameterByName("facets")
+            End If
 
-        If bRowsAndCols OrElse bRowsAndColsAll Then
-            clsRowVarsFunction.RemoveParameterByName("cols")
-        ElseIf Not String.IsNullOrEmpty(sdgPlots.SecondFacetVariable) Then
-            clsRowVarsFunction.AddParameter("cols",
-                                    sdgPlots.SecondFacetVariable, bIncludeArgumentName:=False,
-                                    iPosition:=1)
-        End If
+            If bRow OrElse bCol OrElse bRowAll OrElse bColAll OrElse bRowsAndCols OrElse bRowsAndColsAll Then
+                clsFacetFunction.SetRCommand("facet_grid")
+                clsFacetFunction.RemoveParameterByName("facets")
+            End If
 
-        If bRowAll OrElse bColAll OrElse bRowsAndColsAll Then
-            clsFacetFunction.AddParameter("margins", "TRUE")
-        ElseIf bRow OrElse bCol OrElse bRowsAndCols Then
-            clsFacetFunction.AddParameter("margins", "FALSE")
-        Else
-            clsFacetFunction.RemoveParameterByName("margins")
-        End If
+            If bRowsAndCols OrElse bRowsAndColsAll Then
+                clsRowVarsFunction.RemoveParameterByName("cols")
+            ElseIf Not String.IsNullOrEmpty(sdgPlots.SecondFacetVariable) Then
+                clsRowVarsFunction.AddParameter("cols",
+                                        sdgPlots.SecondFacetVariable, bIncludeArgumentName:=False,
+                                        iPosition:=1)
+            End If
 
-        If bRowsAndCols OrElse bRowsAndColsAll Then
-            clsFacetFunction.AddParameter("rows", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
-            clsFacetFunction.AddParameter("cols", clsRFunctionParameter:=clsColVarsFunction, iPosition:=1)
-        ElseIf bRow OrElse bRowAll Then
-            clsFacetFunction.AddParameter("rows", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
-            clsFacetFunction.RemoveParameterByName("cols")
-        ElseIf bCol OrElse bColAll Then
-            clsFacetFunction.AddParameter("cols", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
-            clsFacetFunction.RemoveParameterByName("rows")
+            If bRowAll OrElse bColAll OrElse bRowsAndColsAll Then
+                clsFacetFunction.AddParameter("margins", "TRUE")
+            ElseIf bRow OrElse bCol OrElse bRowsAndCols Then
+                clsFacetFunction.AddParameter("margins", "FALSE")
+            Else
+                clsFacetFunction.RemoveParameterByName("margins")
+            End If
+
+            If bRowsAndCols OrElse bRowsAndColsAll Then
+                clsFacetFunction.AddParameter("rows", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
+                clsFacetFunction.AddParameter("cols", clsRFunctionParameter:=clsColVarsFunction, iPosition:=1)
+            ElseIf bRow OrElse bRowAll Then
+                clsFacetFunction.AddParameter("rows", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
+                clsFacetFunction.RemoveParameterByName("cols")
+            ElseIf bCol OrElse bColAll Then
+                clsFacetFunction.AddParameter("cols", clsRFunctionParameter:=clsRowVarsFunction, iPosition:=0)
+                clsFacetFunction.RemoveParameterByName("rows")
+            End If
+            ' Update facet_wrap direction ("dir") from Plot Options.
+            sdgPlots.SetFacetWrapDirection()
         End If
-        ' Update facet_wrap direction ("dir") from Plot Options.
-        sdgPlots.SetFacetWrapDirection()
     End Sub
 
     Private Sub ucr1stFactorReceiver_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucr1stFactorReceiver.ControlValueChanged, ucrReceiverX.ControlValueChanged
@@ -1613,8 +1950,7 @@ Public Class dlgBarAndPieChart
         AutoFacetStation()
         SetPipeAssignTo()
         If rdoVennDiagram.Checked Then
-            PopulateVennFactorLevels()
-            UpdateVennParameters()
+            RefreshVennState()
         End If
     End Sub
 
@@ -1622,9 +1958,9 @@ Public Class dlgBarAndPieChart
         ucrReceiverX.ControlValueChanged, ucrReceiverByFactor.ControlValueChanged, ucrReceiverLabel.ControlValueChanged,
         ucrChkAddLabelsText.ControlValueChanged, ucrChkReorderValue.ControlValueChanged, ucrInputReorderX.ControlValueChanged,
         ucrInputAddReorder.ControlValueChanged, ucrInputReorderValue.ControlValueChanged, ucrNudMaxSize.ControlValueChanged,
-        ucrChkIncreaseSize.ControlValueChanged, ucrChkLollipop.ControlValueChanged,
-        ucrInputVennFactorLevel.ControlValueChanged, ucrReceiverVenn.ControlValueChanged
+        ucrChkIncreaseSize.ControlValueChanged, ucrChkLollipop.ControlValueChanged
         ShowHideControl()
+        SetFacetStationItems()
         SetDialogOptions()
         EnableDisablesOptions()
         ChangeParameterName()
@@ -1640,18 +1976,18 @@ Public Class dlgBarAndPieChart
         End If
     End Sub
 
-    Private Sub ucrReceiverByFactor_ControlContentsChanged() Handles ucrReceiverByFactor.ControlContentsChanged, ucrPnlOptions.ControlContentsChanged
+    Private Sub ucrReceiverByFactor_ControlContentsChanged() Handles ucrReceiverByFactor.ControlContentsChanged, ucrPnlOptions.ControlValueChanged
         ucrChkBacktoback.Enabled = If(Not ucrReceiverByFactor.IsEmpty AndAlso (rdoFrequency.Checked OrElse rdoValue.Checked), True, False)
     End Sub
 
-    Private Sub ucrReceiverX_ControlContentsChanged() Handles ucrReceiverX.ControlContentsChanged, ucrPnlOptions.ControlContentsChanged
+    Private Sub ucrReceiverX_ControlContentsChanged() Handles ucrReceiverX.ControlContentsChanged, ucrPnlOptions.ControlValueChanged
         If Not ucrReceiverX.Visible AndAlso (rdoFrequency.Checked OrElse rdoValue.Checked) Then
             ucrVariablesAsFactorForBarChart.SetMeAsReceiver()
         End If
     End Sub
 
     Private Sub ucrChkBacktoback_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrChkBacktoback.ControlValueChanged,
-        ucrVariablesAsFactorForBarChart.ControlValueChanged, ucrReceiverX.ControlValueChanged, ucrPnlOptions.ControlValueChanged
+        ucrVariablesAsFactorForBarChart.ControlValueChanged, ucrReceiverX.ControlValueChanged, ucrPnlOptions.ControlContentsChanged
         clsBaseOperator.RemoveParameterByName("geom_bar1")
         clsBaseOperator.RemoveParameterByName("geom_bar2")
         clsBaseOperator.RemoveParameterByName("scale_y_symmetric")
@@ -1763,7 +2099,8 @@ Public Class dlgBarAndPieChart
         ucrReceiverArea.ControlContentsChanged, ucrReceiverFill.ControlContentsChanged, ucrReceiverLabel.ControlContentsChanged,
         ucrChkAddLabelsText.ControlContentsChanged, ucrChkAddLabelsTreemap.ControlContentsChanged, ucrReceiverWordcloudLabel.ControlContentsChanged,
         ucrReceiverWordcloudSize.ControlContentsChanged, ucrReceiverWordcloudColor.ControlContentsChanged, ucrReceiverWordcloudAngle.ControlContentsChanged,
-        ucrChkIncreaseSize.ControlContentsChanged, ucrReceiverVenn.ControlContentsChanged
+        ucrChkIncreaseSize.ControlContentsChanged, ucrReceiverVenn.ControlContentsChanged, ucr1stFactorReceiver.ControlContentsChanged,
+        ucrInputStation.ControlValueChanged
         TestOkEnabled()
     End Sub
 
@@ -1803,4 +2140,11 @@ Public Class dlgBarAndPieChart
             ChangeParameterName()
         End If
     End Sub
+
+    Private Sub ucrChkVennShowOutside_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrChkVennShowOutside.ControlValueChanged
+        If ucrChkVennShowOutside.Checked AndAlso String.IsNullOrEmpty(ucrInputVennShowOutside.GetText()) Then
+            ucrInputVennShowOutside.SetName(strNone)
+        End If
+    End Sub
+
 End Class
