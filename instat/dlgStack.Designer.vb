@@ -241,10 +241,10 @@ Partial Class dlgStack
         Me.lblExpandFactor.ImeMode = System.Windows.Forms.ImeMode.NoControl
         Me.lblExpandFactor.Location = New System.Drawing.Point(309, 64)
         Me.lblExpandFactor.Name = "lblExpandFactor"
-        Me.lblExpandFactor.Size = New System.Drawing.Size(51, 13)
+        Me.lblExpandFactor.Size = New System.Drawing.Size(59, 13)
         Me.lblExpandFactor.TabIndex = 36
         Me.lblExpandFactor.Tag = "Columns_to_Stack:"
-        Me.lblExpandFactor.Text = "Factor(s):"
+        Me.lblExpandFactor.Text = "Variable(s):"
         '
         'lblFrequencyVar
         '
