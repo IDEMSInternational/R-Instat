@@ -89,6 +89,8 @@ Partial Class dlgStack
         Me.ucrPnlMultipleStack = New instat.UcrPanel()
         Me.ucrNudSets = New instat.ucrNud()
         Me.grpStackColSets = New System.Windows.Forms.GroupBox()
+        Me.lblSuccessesVar = New System.Windows.Forms.Label()
+        Me.ucrReceiverSuccesses = New instat.ucrReceiverSingle()
         Me.grpStackColSets.SuspendLayout()
         Me.SuspendLayout()
         '
@@ -656,11 +658,37 @@ Partial Class dlgStack
         Me.grpStackColSets.TabStop = False
         Me.grpStackColSets.Text = "Stack Column Sets"
         '
+        'lblSuccessesVar
+        '
+        Me.lblSuccessesVar.AutoSize = True
+        Me.lblSuccessesVar.ImeMode = System.Windows.Forms.ImeMode.NoControl
+        Me.lblSuccessesVar.Location = New System.Drawing.Point(309, 234)
+        Me.lblSuccessesVar.Name = "lblSuccessesVar"
+        Me.lblSuccessesVar.Size = New System.Drawing.Size(110, 13)
+        Me.lblSuccessesVar.TabIndex = 56
+        Me.lblSuccessesVar.Tag = "Columns_to_Stack:"
+        Me.lblSuccessesVar.Text = "Successes (Optional):"
+        '
+        'ucrReceiverSuccesses
+        '
+        Me.ucrReceiverSuccesses.AutoSize = True
+        Me.ucrReceiverSuccesses.frmParent = Me
+        Me.ucrReceiverSuccesses.Location = New System.Drawing.Point(310, 249)
+        Me.ucrReceiverSuccesses.Margin = New System.Windows.Forms.Padding(0)
+        Me.ucrReceiverSuccesses.Name = "ucrReceiverSuccesses"
+        Me.ucrReceiverSuccesses.Selector = Nothing
+        Me.ucrReceiverSuccesses.Size = New System.Drawing.Size(120, 20)
+        Me.ucrReceiverSuccesses.strNcFilePath = ""
+        Me.ucrReceiverSuccesses.TabIndex = 55
+        Me.ucrReceiverSuccesses.ucrSelector = Nothing
+        '
         'dlgStack
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(96.0!, 96.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi
         Me.ClientSize = New System.Drawing.Size(483, 485)
+        Me.Controls.Add(Me.lblSuccessesVar)
+        Me.Controls.Add(Me.ucrReceiverSuccesses)
         Me.Controls.Add(Me.grpStackColSets)
         Me.Controls.Add(Me.ucrChkStackMultipleSets)
         Me.Controls.Add(Me.ucrSaveNewDataName)
@@ -769,4 +797,6 @@ Partial Class dlgStack
     Friend WithEvents ucrNudSets As ucrNud
     Friend WithEvents rdoNSets As RadioButton
     Friend WithEvents ucrPnlMultipleStack As UcrPanel
+    Friend WithEvents lblSuccessesVar As Label
+    Friend WithEvents ucrReceiverSuccesses As ucrReceiverSingle
 End Class
