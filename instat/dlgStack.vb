@@ -41,6 +41,8 @@ Public Class dlgStack
     Private clsRowNumberFunction As New RFunction
     Private clsMakePatternsFunction As New RFunction
     Private clsMutateFactorFunction As New RFunction
+    Private clsMutateCorrectedFunction As New RFunction
+    Private clsSelectExpandFunction As New RFunction
     Private clsPipeOperator As New ROperator
     Private clsStackOperator As New ROperator
     Private bFirstLoad As Boolean = True
@@ -93,6 +95,12 @@ Public Class dlgStack
         ucrReceiverFrequency.SetParameter(New RParameter("freq", 2))
         ucrReceiverFrequency.Selector = ucrSelectorStack
         ucrReceiverFrequency.SetParameterIsString()
+
+        ucrReceiverSuccesses.bAutoFill = False
+
+        ucrReceiverSuccesses.SetParameter(New RParameter("successes", 3))
+        ucrReceiverSuccesses.Selector = ucrSelectorStack
+        ucrReceiverSuccesses.SetParameterIsString()
 
         ucrNudSets.Minimum = 2
         ucrNudSets.SetText("2")
@@ -218,14 +226,14 @@ Public Class dlgStack
         ucrPnlStack.AddToLinkedControls({ucrInputNamesTo, ucrChkDropMissingValues, ucrFactorInto, ucrInputValuesTo, ucrChkStackMultipleSets, ucrReceiverColumnsToBeStack}, {rdoPivotLonger}, bNewLinkedHideIfParameterMissing:=True, bNewLinkedAddRemoveParameter:=True)
         ucrChkDropPrefix.AddToLinkedControls(ucrInputDropPrefix, {True}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
         ucrPnlStack.AddToLinkedControls(ucrChkDropPrefix, {rdoPivotLonger}, bNewLinkedHideIfParameterMissing:=True, bNewLinkedChangeToDefaultState:=True, objNewDefaultState:=False)
-        ucrPnlStack.AddToLinkedControls({ucrReceiverExpand, ucrReceiverFrequency}, {rdoExpand}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
-
+        ucrPnlStack.AddToLinkedControls({ucrReceiverExpand, ucrReceiverFrequency, ucrReceiverSuccesses}, {rdoExpand}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
         ucrPnlMultipleStack.AddToLinkedControls({ucrInputNamesSep}, {rdoSeperatedBy}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
         ucrPnlMultipleStack.AddToLinkedControls({ucrNudSets}, {rdoNSets}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
 
         ucrReceiverTextColumn.SetLinkedDisplayControl(lblVariable)
         ucrReceiverColumnsToBeStack.SetLinkedDisplayControl(lblColumnsTostack)
         ucrInputNamesTo.SetLinkedDisplayControl(lblNamesTo)
+        ucrReceiverSuccesses.SetLinkedDisplayControl(lblSuccessesVar)
         ucrInputValuesTo.SetLinkedDisplayControl(lblValuesTo)
         ucrInputToken.SetLinkedDisplayControl(lblToken)
         ucrInputFormat.SetLinkedDisplayControl(lblFormat)
@@ -260,6 +268,8 @@ Public Class dlgStack
         clsFactorFunction = New RFunction
         clsPipeOperator = New ROperator
         clsStackOperator = New ROperator
+        clsMutateCorrectedFunction = New RFunction
+        clsSelectExpandFunction = New RFunction
 
         ucrSelectorStack.Reset()
         ucrSaveNewDataName.Reset()
@@ -318,6 +328,12 @@ Public Class dlgStack
         clsTypeConvertFunction.SetRCommand("type.convert")
         clsTypeConvertFunction.AddParameter("x", clsRFunctionParameter:=clsExpandFunction, iPosition:=0)
         clsTypeConvertFunction.AddParameter("as.is", "FALSE", iPosition:=1)
+
+        clsMutateCorrectedFunction.SetPackageName("dplyr")
+        clsMutateCorrectedFunction.SetRCommand("mutate")
+
+        clsSelectExpandFunction.SetPackageName("dplyr")
+        clsSelectExpandFunction.SetRCommand("select")
 
         clsPipeOperator.SetOperation(" %>% ")
         clsPipeOperator.AddParameter("left", clsRFunctionParameter:=ucrSelectorStack.ucrAvailableDataFrames.clsCurrDataFrame, iPosition:=0)
@@ -537,19 +553,49 @@ Public Class dlgStack
         grpStackColSets.Visible = rdoPivotLonger.Checked AndAlso ucrChkStackMultipleSets.Checked
     End Sub
 
-    Private Sub ucrReceiverExpand_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrReceiverExpand.ControlValueChanged, ucrReceiverFrequency.ControlValueChanged, ucrSelectorStack.ControlValueChanged
+    Private Sub ucrReceiverExpand_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrReceiverExpand.ControlValueChanged, ucrReceiverFrequency.ControlValueChanged, ucrReceiverSuccesses.ControlValueChanged, ucrSelectorStack.ControlValueChanged
         If ucrReceiverExpand.lstSelectedVariables.Items.Count <= 0 Then
             Exit Sub
         End If
+
         Dim lstVariables As List(Of String) = ucrReceiverExpand.GetVariableNamesAsList()
+        Dim lstFetch As New List(Of String)(lstVariables)   ' here columns are fetched into "colnames"
+        Dim lstExpand As New List(Of String)(lstVariables)  ' and here columns passed to expand.dft
         Dim strVarFrequency As String = ucrReceiverFrequency.GetVariableNames(False)
+        Dim strSuccesses As String = ucrReceiverSuccesses.GetVariableNames(False)
+        Dim bHasSuccesses As Boolean = Not ucrReceiverSuccesses.IsEmpty AndAlso Not ucrReceiverFrequency.IsEmpty
+
         If Not ucrReceiverFrequency.IsEmpty AndAlso Not lstVariables.Contains(strVarFrequency) Then
-            lstVariables.Add(strVarFrequency)
+            lstFetch.Add(strVarFrequency)
+            lstExpand.Add(strVarFrequency)
+        End If
+        If bHasSuccesses AndAlso Not lstFetch.Contains(strSuccesses) Then
+            lstFetch.Add(strSuccesses)
         End If
 
         clsGetVariablesFunction.AddParameter("data_name", Chr(34) & ucrSelectorStack.ucrAvailableDataFrames.strCurrDataFrame & Chr(34), iPosition:=0)
-        clsGetVariablesFunction.AddParameter("col_names", frmMain.clsRLink.GetListAsRString(lstVariables, bWithQuotes:=True), iPosition:=1)
+        clsGetVariablesFunction.AddParameter("col_names", frmMain.clsRLink.GetListAsRString(lstFetch, bWithQuotes:=True), iPosition:=1)
 
+        If bHasSuccesses Then
+            Dim strQ As String = Chr(34)
+            Dim strTotal As String = "colnames[[" & strQ & strVarFrequency & strQ & "]]"
+            Dim strSucc As String = "colnames[[" & strQ & strSuccesses & strQ & "]]"
+
+            ' only select the chosen variables from colnames and keeps `clsGetVariablesFunction` in the script tree
+            clsSelectExpandFunction.ClearParameters()
+            clsSelectExpandFunction.AddParameter(".data", clsRFunctionParameter:=clsGetVariablesFunction, iPosition:=0, bIncludeArgumentName:=False)
+            clsSelectExpandFunction.AddParameter("cols", "dplyr::all_of(" & frmMain.clsRLink.GetListAsRString(lstExpand, bWithQuotes:=True) & ")", iPosition:=1, bIncludeArgumentName:=False)
+            clsExpandFunction.AddParameter("x", clsRFunctionParameter:=clsSelectExpandFunction, iPosition:=0)
+
+            clsMutateCorrectedFunction.ClearParameters()
+            clsMutateCorrectedFunction.AddParameter("data", clsRFunctionParameter:=clsExpandFunction, iPosition:=0, bIncludeArgumentName:=False)
+            clsMutateCorrectedFunction.AddParameter(strQ & strSuccesses & "_corrected" & strQ,
+        "as.integer(sequence(" & strTotal & ") <= rep(" & strSucc & ", " & strTotal & "))", iPosition:=1)
+            clsTypeConvertFunction.AddParameter("x", clsRFunctionParameter:=clsMutateCorrectedFunction, iPosition:=0)
+        Else
+            clsExpandFunction.AddParameter("x", clsRFunctionParameter:=clsGetVariablesFunction, iPosition:=0)
+            clsTypeConvertFunction.AddParameter("x", clsRFunctionParameter:=clsExpandFunction, iPosition:=0)
+        End If
     End Sub
 
     Private Sub ucrSelectorStack_DataFrameChanged() Handles ucrSelectorStack.ControlContentsChanged
