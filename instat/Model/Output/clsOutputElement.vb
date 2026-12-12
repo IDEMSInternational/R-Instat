@@ -33,6 +33,11 @@ Public Class clsOutputElement
     'holds the file paths to outputs or the a string output
     Private _strOutput As String
 
+    'caches the result of FormattedRScript so it is only tokenised once
+    Private _lstFormattedRScript As List(Of clsRScriptElement) = Nothing
+
+    'scripts longer than this are shown as plain text instead of being tokenised, which is very slow for long scripts
+    Private Const iMaxScriptLengthForTokenFormatting As Integer = 3000
 
     ''' <summary>
     ''' ID used for ordering elements
@@ -90,27 +95,29 @@ Public Class clsOutputElement
     ''' </summary>
     ''' <returns></returns>
     Public ReadOnly Property FormattedRScript As List(Of clsRScriptElement)
-
-        'todo.
-        'this function may end up being called multiple times. For long scripts initialising clsRScript And getting tokens takes  lot of time. You can test this effect by pasting new data frame that has many columns.
-        'should the operation of getting tokens be done just once then stored to be reused f need be?
         Get
-            Dim _lstRScriptElements As New List(Of clsRScriptElement)
-            Try
-                Dim lstTokens As List(Of RToken) = New RTokenList(_strScript).TokensFlat
-                If lstTokens IsNot Nothing Then
-                    For Each rToken In lstTokens
-                        _lstRScriptElements.Add(New clsRScriptElement With
-                    {
-                        .Text = rToken.Lexeme.Text,
-                        .Type = rToken.TokenType
-                    })
-                    Next
-                End If
-            Catch ex As Exception
-                Return New List(Of clsRScriptElement)
-            End Try
-            Return _lstRScriptElements
+            If _lstFormattedRScript IsNot Nothing Then
+                Return _lstFormattedRScript
+            End If
+
+            _lstFormattedRScript = New List(Of clsRScriptElement)
+            If _strScript IsNot Nothing AndAlso _strScript.Length <= iMaxScriptLengthForTokenFormatting Then
+                Try
+                    Dim lstTokens As List(Of RToken) = New RTokenList(_strScript).TokensFlat
+                    If lstTokens IsNot Nothing Then
+                        For Each rToken In lstTokens
+                            _lstFormattedRScript.Add(New clsRScriptElement With
+                        {
+                            .Text = rToken.Lexeme.Text,
+                            .Type = rToken.TokenType
+                        })
+                        Next
+                    End If
+                Catch ex As Exception
+                    _lstFormattedRScript = New List(Of clsRScriptElement)
+                End Try
+            End If
+            Return _lstFormattedRScript
         End Get
     End Property
 
