@@ -25,7 +25,7 @@ Public Class dlgStack
         Tricot
     End Enum
 
-
+    Private Const strFetchedColumnsName As String = "colnames"
     Private clsUnnestTokensFunction As New RFunction
     Private clsPivotLongerFunction As New RFunction
     Private clsSelectFunction As New RFunction
@@ -319,7 +319,7 @@ Public Class dlgStack
         clsMakePatternsFunction.AddParameter("num", "2", bIncludeArgumentName:=False, iPosition:=1)
 
         clsGetVariablesFunction.SetRCommand(frmMain.clsRLink.strInstatDataObject & "$get_columns_from_data")
-        clsGetVariablesFunction.SetAssignTo("colnames")
+        clsGetVariablesFunction.SetAssignTo(strFetchedColumnsName)
 
         clsExpandFunction.SetPackageName("vcdExtra")
         clsExpandFunction.SetRCommand("expand.dft")
@@ -553,13 +553,17 @@ Public Class dlgStack
         grpStackColSets.Visible = rdoPivotLonger.Checked AndAlso ucrChkStackMultipleSets.Checked
     End Sub
 
+    Private Function GetFetchedColumnReference(strColumn As String) As String
+        Return strFetchedColumnsName & "[[" & Chr(34) & strColumn & Chr(34) & "]]"
+    End Function
+
     Private Sub ucrReceiverExpand_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrReceiverExpand.ControlValueChanged, ucrReceiverFrequency.ControlValueChanged, ucrReceiverSuccesses.ControlValueChanged, ucrSelectorStack.ControlValueChanged
         If ucrReceiverExpand.lstSelectedVariables.Items.Count <= 0 Then
             Exit Sub
         End If
 
         Dim lstVariables As List(Of String) = ucrReceiverExpand.GetVariableNamesAsList()
-        Dim lstFetch As New List(Of String)(lstVariables)   ' here columns are fetched into "colnames"
+        Dim lstFetch As New List(Of String)(lstVariables)   ' columns fetched into the fetched-columns object
         Dim lstExpand As New List(Of String)(lstVariables)  ' and here columns passed to expand.dft
         Dim strVarFrequency As String = ucrReceiverFrequency.GetVariableNames(False)
         Dim strSuccesses As String = ucrReceiverSuccesses.GetVariableNames(False)
@@ -577,20 +581,18 @@ Public Class dlgStack
         clsGetVariablesFunction.AddParameter("col_names", frmMain.clsRLink.GetListAsRString(lstFetch, bWithQuotes:=True), iPosition:=1)
 
         If bHasSuccesses Then
-            Dim strQ As String = Chr(34)
-            Dim strTotal As String = "colnames[[" & strQ & strVarFrequency & strQ & "]]"
-            Dim strSucc As String = "colnames[[" & strQ & strSuccesses & strQ & "]]"
+            Dim strTotal As String = GetFetchedColumnReference(strVarFrequency)
+            Dim strSucc As String = GetFetchedColumnReference(strSuccesses)
 
-            ' only select the chosen variables from colnames and keeps `clsGetVariablesFunction` in the script tree
-            clsSelectExpandFunction.ClearParameters()
+            ' select only the chosen variables from the fetched columns, keeping clsGetVariablesFunction in the script tree            clsSelectExpandFunction.ClearParameters()
             clsSelectExpandFunction.AddParameter(".data", clsRFunctionParameter:=clsGetVariablesFunction, iPosition:=0, bIncludeArgumentName:=False)
             clsSelectExpandFunction.AddParameter("cols", "dplyr::all_of(" & frmMain.clsRLink.GetListAsRString(lstExpand, bWithQuotes:=True) & ")", iPosition:=1, bIncludeArgumentName:=False)
             clsExpandFunction.AddParameter("x", clsRFunctionParameter:=clsSelectExpandFunction, iPosition:=0)
 
             clsMutateCorrectedFunction.ClearParameters()
             clsMutateCorrectedFunction.AddParameter("data", clsRFunctionParameter:=clsExpandFunction, iPosition:=0, bIncludeArgumentName:=False)
-            clsMutateCorrectedFunction.AddParameter(strQ & strSuccesses & "_corrected" & strQ,
-        "as.integer(sequence(" & strTotal & ") <= rep(" & strSucc & ", " & strTotal & "))", iPosition:=1)
+            clsMutateCorrectedFunction.AddParameter(Chr(34) & strSuccesses & "_corrected" & Chr(34),
+                                                    "as.integer(sequence(" & strTotal & ") <= rep(" & strSucc & ", " & strTotal & "))", iPosition:=1)
             clsTypeConvertFunction.AddParameter("x", clsRFunctionParameter:=clsMutateCorrectedFunction, iPosition:=0)
         Else
             clsExpandFunction.AddParameter("x", clsRFunctionParameter:=clsGetVariablesFunction, iPosition:=0)
