@@ -583,6 +583,7 @@ Public Class dlgEndOfRainsSeason
         ucrReceiverRainfall.SetMeAsReceiver()
         'temporary fix
         rdoEndOfRains.Checked = True
+        ucrSaveObject.ucrChkSave.Checked = True
 
         ucrNudCapacity.SetText("100")
         ucrNudWBLessThan.SetText("0.5")

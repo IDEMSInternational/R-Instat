@@ -600,6 +600,7 @@ Public Class dlgStartofRains
         clsDPCombineOperator.Clear()
 
         bResetSubdialog = True
+        ucrSaveDefinition.ucrChkSave.Checked = True
         ucrSelectorForStartofRains.Reset()
         ' After reset, ensure the selector selects the current data frame
         Dim currentDataFrame As String = ucrSelectorForStartofRains.strCurrentDataFrame
