@@ -117,18 +117,9 @@ Public Class dlgSpells
         ucrInputCondition.SetItems({strLessThan, strGreaterThan, strBetween, strExcludingBetween})
         ucrInputCondition.SetDropDownStyleAsNonEditable()
 
-        'ucrChkConditional.SetText("Assume condition not satisfied at start of each period")
-        'ucrChkConditional.SetParameter(New RParameter("initial_value"))
-        'ucrChkConditional.SetValuesCheckedAndUnchecked("0", "NA_real_")
-        'ucrChkConditional.SetRDefault("NA_real_")
-
         ucrChkDayRange.SetText("Day Range")
         ucrChkDayRange.AddParameterValuesCondition(True, "day", "True")
         ucrChkDayRange.AddParameterValuesCondition(False, "day", "False")
-
-        ucrChkDefinitions.SetText("Store Definitions")
-        ucrChkDefinitions.AddParameterValuesCondition(True, "def", "TRUE")
-        ucrChkDefinitions.AddParameterValuesCondition(False, "def", "FALSE")
 
         ucrInputNewColumnName.SetParameter(New RParameter("result_name", 2))
         ucrInputNewColumnName.SetDataFrameSelector(ucrSelectorForSpells.ucrAvailableDataFrames)
@@ -137,14 +128,13 @@ Public Class dlgSpells
 
         ucrInputCondition.AddToLinkedControls(ucrInputSpellLower, {strLessThan, strGreaterThan, strBetween, strExcludingBetween}, bNewLinkedHideIfParameterMissing:=True, bNewLinkedChangeToDefaultState:=True, objNewDefaultState:=0)
         ucrInputCondition.AddToLinkedControls(ucrInputSpellUpper, {strBetween, strExcludingBetween}, bNewLinkedHideIfParameterMissing:=True, bNewLinkedChangeToDefaultState:=True, objNewDefaultState:=0.85)
-        ucrPnlOptions.AddToLinkedControls({ucrChkDefinitions}, {rdoAnnual}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
+        ucrPnlOptions.AddToLinkedControls({ucrSaveObject}, {rdoAnnual}, bNewLinkedAddRemoveParameter:=True, bNewLinkedHideIfParameterMissing:=True)
         ucrInputFilterPreview.IsReadOnly = True
 
-        ucrChkDefinitions.AddToLinkedControls(ucrSaveObject, {True}, bNewLinkedHideIfParameterMissing:=True)
         ucrSaveObject.SetSaveType(strRObjectType:=RObjectTypeLabel.StructureLabel, strRObjectFormat:=RObjectFormat.Text)
         ucrSaveObject.SetDataFrameSelector(ucrSelectorForSpells.ucrAvailableDataFrames)
         ucrSaveObject.SetDataNameAsRVariable("linked_data_name")
-        ucrSaveObject.SetLabelText("Save Definitions Object:")
+        ucrSaveObject.SetCheckBoxText("Store Definitions: ")
         ucrSaveObject.SetPrefix("Longest_Spells_Definition")
         ucrSaveObject.SetIsComboBox()
         ucrSaveObject.SetAssignToBooleans(bTempAssignToIsPrefix:=True)
@@ -205,6 +195,7 @@ Public Class dlgSpells
         clsParamListFunction.Clear()
         UpdateDefinitionsOutput()
 
+        ucrSaveObject.ucrChkSave.Checked = True
         ucrSelectorForSpells.Reset()
         ucrReceiverElement.SetMeAsReceiver()
         ucrInputCondition.SetName(strBetween)
@@ -213,7 +204,6 @@ Public Class dlgSpells
         ucrInputSpellUpper.SetName(0.85)
 
         clsDummyFunction.AddParameter("day", "False", iPosition:=0)
-        clsDummyFunction.AddParameter("def", "False", iPosition:=1)
 
         ' key
 
@@ -403,7 +393,6 @@ Public Class dlgSpells
         ucrSaveObject.SetRCode(clsGetLongestSpellDefFunction, bReset)
         If bReset Then
             ucrChkDayRange.SetRCode(clsDummyFunction, bReset)
-            ucrChkDefinitions.SetRCode(clsDummyFunction, bReset)
             ucrPnlOptions.SetRCode(clsCurrCalc, bReset)
         End If
         UpdateDefinitionName()
@@ -434,7 +423,7 @@ Public Class dlgSpells
                 ucrBase.OKEnabled(False)
             End If
             If rdoAnnual.Checked Then
-                If ucrChkDefinitions.Checked AndAlso Not ucrSaveObject.IsComplete Then
+                If ucrSaveObject.ucrChkSave.Checked AndAlso Not ucrSaveObject.IsComplete Then
                     ucrBase.OKEnabled(False)
                 End If
             End If
@@ -526,16 +515,6 @@ Public Class dlgSpells
         UpdateDateDoy()
     End Sub
 
-    'Private Sub ucrChkConditional_ControlValueChanged(ucrChangedControl As ucrCore)
-    '    If ucrChkConditional.Checked Then
-    '        clsMaxSpellSummary.AddParameter("sub_calculation", clsRFunctionParameter:=clsMaxSpellSubCalcs, iPosition:=5)
-    '        clsMaxSpellManipulation.RemoveParameterByName("manip1")
-    '    Else
-    '        clsMaxSpellSummary.RemoveParameterByName("sub_calculation")
-    '        clsMaxSpellManipulation.AddParameter("manip1", clsRFunctionParameter:=clsSpellLength, bIncludeArgumentName:=False, iPosition:=0)
-    '    End If
-    'End Sub
-
     Private Sub ucrSelectorForSpells_ControlContentsChanged(ucrchangedControl As ucrCore) Handles ucrSelectorForSpells.ControlContentsChanged
         Dim selectedDataframe As String = ""
         If ucrSelectorForSpells.ucrAvailableDataFrames.cboAvailableDataFrames.SelectedItem IsNot Nothing Then
@@ -590,20 +569,15 @@ Public Class dlgSpells
         UpdateDateDoy()
     End Sub
 
-    Private Sub ucrChkDefinitions_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrChkDefinitions.ControlValueChanged
+    Private Sub ucrSaveObject_ControlContentsChanged(ucrChangedControl As ucrCore) Handles ucrSaveObject.ControlContentsChanged
         UpdateDefinitionName()
         AddRemoveDefinitionCodes()
         UpdateDefinitionsOutput()
     End Sub
 
-    Private Sub ucrSaveObject_ControlContentsChanged(ucrChangedControl As ucrCore) Handles ucrSaveObject.ControlContentsChanged
-        UpdateDefinitionName()
-        AddRemoveDefinitionCodes()
-    End Sub
-
     Private Sub UpdateDefinitionName()
         Dim strDefinitionName As String = ucrSaveObject.GetText()
-        If ucrChkDefinitions.Checked AndAlso strDefinitionName <> "" Then
+        If ucrSaveObject.ucrChkSave.Checked AndAlso strDefinitionName <> "" Then
             clsGetLongestSpellDefFunction.AddParameter("definition_name", Chr(34) & strDefinitionName & Chr(34), iPosition:=3)
         Else
             clsGetLongestSpellDefFunction.RemoveParameterByName("definition_name")
@@ -611,7 +585,7 @@ Public Class dlgSpells
     End Sub
 
     Private Sub AddRemoveDefinitionCodes()
-        If rdoAnnual.Checked AndAlso ucrChkDefinitions.Checked Then
+        If rdoAnnual.Checked AndAlso ucrSaveObject.ucrChkSave.Checked Then
             ucrBase.clsRsyntax.AddToAfterCodes(clsGetLongestSpellDefFunction, iPosition:=1)
         Else
             ucrBase.clsRsyntax.RemoveFromAfterCodes(clsGetLongestSpellDefFunction)
@@ -630,7 +604,7 @@ Public Class dlgSpells
         clsDayFilterCalcFromList.ClearParameters()
     End Sub
 
-    Private Sub CoreControls_ControlContentsChanged(ucrChangedControl As ucrCore) Handles ucrReceiverElement.ControlContentsChanged, ucrReceiverYear.ControlContentsChanged, ucrReceiverDOY.ControlContentsChanged, ucrReceiverDate.ControlContentsChanged, ucrInputNewColumnName.ControlContentsChanged, ucrInputCondition.ControlContentsChanged, ucrInputSpellLower.ControlContentsChanged, ucrInputSpellUpper.ControlContentsChanged, ucrReceiverStation.ControlContentsChanged, ucrSaveObject.ControlContentsChanged, ucrChkDefinitions.ControlContentsChanged
+    Private Sub CoreControls_ControlContentsChanged(ucrChangedControl As ucrCore) Handles ucrReceiverElement.ControlContentsChanged, ucrReceiverYear.ControlContentsChanged, ucrReceiverDOY.ControlContentsChanged, ucrReceiverDate.ControlContentsChanged, ucrInputNewColumnName.ControlContentsChanged, ucrInputCondition.ControlContentsChanged, ucrInputSpellLower.ControlContentsChanged, ucrInputSpellUpper.ControlContentsChanged, ucrReceiverStation.ControlContentsChanged, ucrSaveObject.ControlContentsChanged
         TestOKEnabled()
     End Sub
 

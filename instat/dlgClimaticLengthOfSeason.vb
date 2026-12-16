@@ -198,6 +198,7 @@ Public Class dlgClimaticLengthOfSeason
         clsAnd2Operator.Clear()
         clsConvertColumnTypeFunction.Clear()
 
+        ucrSaveDefinition.ucrChkSave.Checked = True
         ucrSelectorLengthofSeason.Reset()
         ucrReceiverStartofRains.SetMeAsReceiver()
 
