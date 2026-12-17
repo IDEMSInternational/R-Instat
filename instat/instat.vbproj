@@ -3561,7 +3561,6 @@
     <EmbeddedResource Include="dlgDescribeOneVariableLikertGraph.resx">
       <DependentUpon>dlgDescribeOneVariableLikertGraph.vb</DependentUpon>
       <CustomToolNamespace>My.Resources</CustomToolNamespace>
-      <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>dlgDescribeOneVariableLikertGraph1.Designer.vb</LastGenOutput>
       <SubType>Designer</SubType>
     </EmbeddedResource>
