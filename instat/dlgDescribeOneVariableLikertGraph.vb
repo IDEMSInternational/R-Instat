@@ -35,9 +35,23 @@ Public Class dlgDescribeOneVariableLikertGraph
     Private clsGetGroupingFunction As New RFunction
     Private clsLikertSummaryFunction As New RFunction
     Private clsDummyFunction As New RFunction
-    Private ReadOnly strLayoutVertical As String = "Vertical"
-    Private ReadOnly strLayoutHorizontal As String = "Horizontal"
-    Private ReadOnly strLayoutWrap As String = "Wrap"
+
+    Private clsFacetLikertFunction As New RFunction
+    Private clsFacetSubsetOperator As New ROperator
+    Private clsFacetRowsOperator As New ROperator
+    Private clsFacetWhichFunction As New RFunction
+    Private clsFacetEqualsOperator As New ROperator
+    Private clsFacetStripFunction As New RFunction
+    Private clsFacetPanelOperator As New ROperator
+    Private clsFacetAnonymousFunction As New RFunction
+    Private clsFacetLapplyFunction As New RFunction
+    Private clsWrapPlotsFunction As New RFunction
+    Private clsFacetThemeOperator As New ROperator
+    Private clsFacetThemeFunction As New RFunction
+
+    Private ReadOnly strFacetRow As String = "Facet Row"
+    Private ReadOnly strFacetCol As String = "Facet Col"
+    Private ReadOnly strLikertData As String = "likert_data"
 
     Private Sub dlgDescribeOneVariableLikertGraph_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         If bFirstLoad Then
@@ -92,7 +106,7 @@ Public Class dlgDescribeOneVariableLikertGraph
         ucrReceiverFacetBy.strSelectorHeading = "Factors"
         ucrReceiverFacetBy.SetLinkedDisplayControl(lblFacetBy)
 
-        ucrInputFacetLayout.SetItems({strLayoutVertical, strLayoutHorizontal, strLayoutWrap})
+        ucrInputFacetLayout.SetItems({strFacetRow, strFacetCol})
         ucrInputFacetLayout.SetDropDownStyleAsNonEditable()
 
         ucrPnlGraphType.AddRadioButton(rdoBar)
@@ -179,6 +193,18 @@ Public Class dlgDescribeOneVariableLikertGraph
         clsDetachGrid = New RFunction
         clsDevOff = New RFunction
         clsDummyFunction = New RFunction
+        clsFacetLikertFunction = New RFunction
+        clsFacetSubsetOperator = New ROperator
+        clsFacetRowsOperator = New ROperator
+        clsFacetWhichFunction = New RFunction
+        clsFacetEqualsOperator = New ROperator
+        clsFacetStripFunction = New RFunction
+        clsFacetPanelOperator = New ROperator
+        clsFacetAnonymousFunction = New RFunction
+        clsFacetLapplyFunction = New RFunction
+        clsWrapPlotsFunction = New RFunction
+        clsFacetThemeOperator = New ROperator
+        clsFacetThemeFunction = New RFunction
         ucrBase.clsRsyntax.ClearCodes()
 
         pnlGraph.Visible = bShowingGraph
@@ -196,12 +222,65 @@ Public Class dlgDescribeOneVariableLikertGraph
         clsPlotFunction.AddParameter("include.histogram", "FALSE", iPosition:=2)
 
         clsPlotOperator.SetOperation("+")
+        clsPlotOperator.bBrackets = False
         clsPlotOperator.AddParameter("plot", clsRFunctionParameter:=clsPlotFunction, iPosition:=0)
 
         clsThemeFunction.SetPackageName("ggplot2")
         clsThemeFunction.SetRCommand("theme")
 
         clsSummaryFunction.SetRCommand("summary")
+
+        ' this is for the function Gender == g
+        clsFacetEqualsOperator.SetOperation("==")
+        clsFacetEqualsOperator.AddParameter("right", "g", iPosition:=1)
+        clsFacetEqualsOperator.bBrackets = False
+
+        clsFacetWhichFunction.SetRCommand("which")
+        clsFacetWhichFunction.AddParameter("x", clsROperatorParameter:=clsFacetEqualsOperator, iPosition:=0, bIncludeArgumentName:=False)
+
+        clsFacetRowsOperator.SetOperation(",")
+        clsFacetRowsOperator.bSpaceAroundOperation = False
+        clsFacetRowsOperator.bBrackets = False
+        clsFacetRowsOperator.AddParameter("rows", clsRFunctionParameter:=clsFacetWhichFunction, iPosition:=0)
+        clsFacetRowsOperator.AddParameter("cols", " , drop=FALSE]", iPosition:=1)
+
+        clsFacetSubsetOperator.SetOperation("[")
+        clsFacetSubsetOperator.bSpaceAroundOperation = False
+        clsFacetSubsetOperator.bBrackets = False
+        clsFacetSubsetOperator.AddParameter("right", clsROperatorParameter:=clsFacetRowsOperator, iPosition:=1)
+
+        clsFacetLikertFunction.SetPackageName("likert")
+        clsFacetLikertFunction.SetRCommand("likert")
+        clsFacetLikertFunction.AddParameter("items", clsROperatorParameter:=clsFacetSubsetOperator, iPosition:=0, bIncludeArgumentName:=False)
+
+        ' this is - function()(plot() + ggplot2::facet_wrap()
+        clsFacetStripFunction.SetPackageName("ggplot2")
+        clsFacetStripFunction.SetRCommand("facet_wrap")
+        clsFacetStripFunction.AddParameter("facets", "~paste(g)", iPosition:=0, bIncludeArgumentName:=False)
+
+        clsFacetPanelOperator.SetOperation("+")
+        clsFacetPanelOperator.AddParameter("plot", clsRFunctionParameter:=clsPlotFunction, iPosition:=0)
+        clsFacetPanelOperator.AddParameter("title", clsRFunctionParameter:=clsFacetStripFunction, iPosition:=1)
+
+        clsFacetAnonymousFunction.SetRCommand("function(g)")
+        clsFacetAnonymousFunction.AddParameter("body", clsROperatorParameter:=clsFacetPanelOperator, iPosition:=0, bIncludeArgumentName:=False)
+
+        clsFacetLapplyFunction.SetRCommand("lapply")
+        clsFacetLapplyFunction.AddParameter("FUN", clsRFunctionParameter:=clsFacetAnonymousFunction, iPosition:=1, bIncludeArgumentName:=False)
+        clsFacetLapplyFunction.SetAssignTo("likert_plots")
+
+        clsWrapPlotsFunction.SetPackageName("patchwork")
+        clsWrapPlotsFunction.SetRCommand("wrap_plots")
+        clsWrapPlotsFunction.AddParameter("plots", clsRFunctionParameter:=clsFacetLapplyFunction, iPosition:=0, bIncludeArgumentName:=False)
+        clsWrapPlotsFunction.AddParameter("guides", Chr(34) & "collect" & Chr(34), iPosition:=2)
+        clsWrapPlotsFunction.AddParameter("axis_titles", Chr(34) & "collect" & Chr(34), iPosition:=3)
+
+        clsFacetThemeFunction.SetPackageName("ggplot2")
+        clsFacetThemeFunction.SetRCommand("theme")
+
+        clsFacetThemeOperator.SetOperation("&")
+        clsFacetThemeOperator.AddParameter("plots", clsRFunctionParameter:=clsWrapPlotsFunction, iPosition:=0)
+        clsFacetThemeOperator.AddParameter("theme", clsRFunctionParameter:=clsFacetThemeFunction, iPosition:=1)
 
         clsGridLibrary.SetRCommand("library")
         clsGridLibrary.AddParameter("package", Chr(34) & "grid" & Chr(34), bIncludeArgumentName:=False)
@@ -214,7 +293,7 @@ Public Class dlgDescribeOneVariableLikertGraph
 
         ucrSelectorLikert.Reset()
         ucrReceiverMultipleLikert.SetMeAsReceiver()
-        ucrInputFacetLayout.SetName(strLayoutVertical)
+        ucrInputFacetLayout.SetName(strFacetRow)
         ucrInputFacetLayout.bUpdateRCodeFromControl = True
 
         ucrChkIncludeHistogram.Checked = False
@@ -243,9 +322,7 @@ Public Class dlgDescribeOneVariableLikertGraph
         ucrSaveGraph.SetRCode(clsPlotOperator, bReset)
         ucrSaveSummary.SetRCode(clsSummaryFunction, bReset)
         ucrPnlGraphType.SetRCode(clsDummyFunction, bReset)
-        AddRemoveGrouping()
-        AddRemoveFacetLayout()
-        AddRemoveLegend()
+        AddRemoveFacet()
     End Sub
 
     Public Sub TestOKEnabled()
@@ -289,9 +366,8 @@ Public Class dlgDescribeOneVariableLikertGraph
             pnlGraph.Visible = True
             pnlSummary.Visible = False
             ucrBase.clsRsyntax.SetBaseROperator(clsPlotOperator)
+            AddRemoveFacet()
             ManageGridLibrary()
-            AddRemoveGrouping()
-            AddRemoveFacetLayout()
             TestOKEnabled()
         End If
     End Sub
@@ -305,7 +381,7 @@ Public Class dlgDescribeOneVariableLikertGraph
             ucrBase.clsRsyntax.RemoveFromAfterCodes(clsDetachGrid)
             ucrBase.clsRsyntax.RemoveFromAfterCodes(clsDevOff)
             ucrBase.clsRsyntax.RemoveFromBeforeCodes(clsGridLibrary)
-            AddRemoveGrouping()
+            AddRemoveFacet()
             TestOKEnabled()
         End If
     End Sub
@@ -314,6 +390,7 @@ Public Class dlgDescribeOneVariableLikertGraph
         If rdoBar.Checked Then
             bHistogramChecked = ucrChkIncludeHistogram.chkCheck.Checked
         End If
+        SetHistogramOrFacet()
         ManageGridLibrary()
     End Sub
 
@@ -349,10 +426,8 @@ Public Class dlgDescribeOneVariableLikertGraph
             ucrNudCentre.Visible = False
             clsPlotFunction.AddParameter("type", Chr(34) & "density" & Chr(34), iPosition:=1)
         End If
+        AddRemoveFacet()
         ManageGridLibrary()
-        AddRemoveGrouping()
-        AddRemoveFacetLayout()
-        AddRemoveLegend()
     End Sub
 
     Private Sub ucrChkLegend_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrChkLegend.ControlValueChanged, ucrInputLegendPosition.ControlValueChanged
@@ -362,7 +437,22 @@ Public Class dlgDescribeOneVariableLikertGraph
     Private Sub AddRemoveLegend()
         Dim clsLegendParameter As RParameter = clsThemeFunction.GetParameter("legend.position")
 
-        If rdoBar.Checked Then
+        If IsFaceted() Then
+            'one legend for all panels, collected by patchwork also "bottom" is the likert default
+            clsPlotFunction.RemoveParameterByName("legend.position")
+            clsPlotOperator.RemoveParameterByName("theme")
+            If clsLegendParameter IsNot Nothing Then
+                clsFacetThemeFunction.AddParameter("legend.position", clsLegendParameter.strArgumentValue, iPosition:=0)
+            Else
+                clsFacetThemeFunction.AddParameter("legend.position", Chr(34) & "bottom" & Chr(34), iPosition:=0)
+            End If
+            'The density legend lists the questions, which are too long to fit side by side so I am using .direction here
+            If rdoDensity.Checked Then
+                clsFacetThemeFunction.AddParameter("legend.direction", Chr(34) & "vertical" & Chr(34), iPosition:=1)
+            Else
+                clsFacetThemeFunction.RemoveParameterByName("legend.direction")
+            End If
+        ElseIf rdoBar.Checked Then
             clsPlotOperator.RemoveParameterByName("theme")
             If clsLegendParameter IsNot Nothing Then
                 clsPlotFunction.AddParameter("legend.position", clsLegendParameter.strArgumentValue, iPosition:=6)
@@ -382,55 +472,88 @@ Public Class dlgDescribeOneVariableLikertGraph
     Private Sub ucrReceiverMultipleLikert_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrReceiverMultipleLikert.ControlValueChanged
         If Not ucrReceiverMultipleLikert.IsEmpty Then
             clsGetDataFrame = GetDataFrameFunction(ucrSelectorLikert.strCurrentDataFrame, ucrReceiverMultipleLikert.GetVariableNames(), ucrReceiverMultipleLikert.Count())
-            clsGetDataFrame.SetAssignTo("likert_data")
+            clsGetDataFrame.SetAssignTo(strLikertData)
             clsLikertSummaryFunction.AddParameter("items", clsRFunctionParameter:=clsGetDataFrame, iPosition:=0, bIncludeArgumentName:=False)
-            clsPlotFunction.AddParameter("x", clsRFunctionParameter:=clsLikertSummaryFunction, iPosition:=0, bIncludeArgumentName:=False)
             clsSummaryFunction.AddParameter("object", clsRFunctionParameter:=clsLikertSummaryFunction, iPosition:=0, bIncludeArgumentName:=False)
         Else
             clsLikertSummaryFunction.RemoveParameterByName("items")
-            clsPlotFunction.RemoveParameterByName("x")
             clsSummaryFunction.RemoveParameterByName("object")
         End If
         grpLikertOptions.Enabled = Not ucrReceiverMultipleLikert.IsEmpty()
+        AddRemoveFacet()
     End Sub
 
     Private Sub ucrReceiverFacetBy_ControlValueChanged(ucrChangedControl As ucrCore) Handles ucrReceiverFacetBy.ControlValueChanged, ucrInputFacetLayout.ControlValueChanged
-        AddRemoveGrouping()
-        AddRemoveFacetLayout()
+        AddRemoveFacet()
+        ManageGridLibrary()
     End Sub
 
-    Private Sub AddRemoveGrouping()
-        Dim bHeatGraph As Boolean = bShowingGraph AndAlso rdoHeat.Checked
+    Private Function IsFaceted() As Boolean
+        Return bShowingGraph AndAlso Not ucrReceiverFacetBy.IsEmpty()
+    End Function
 
-        lblFacetBy.Enabled = Not bHeatGraph
-        ucrReceiverFacetBy.Enabled = Not bHeatGraph
-        If bHeatGraph AndAlso ucrSelectorLikert.CurrentReceiver Is ucrReceiverFacetBy Then
+    Private Sub SetHistogramOrFacet()
+        Dim bAllowFacet As Boolean
+
+        If IsFaceted() AndAlso ucrChkIncludeHistogram.Checked Then
+            ucrChkIncludeHistogram.Checked = False
+        End If
+
+        If bShowingGraph Then
+            ucrChkIncludeHistogram.Enabled = rdoBar.Checked AndAlso Not IsFaceted()
+        End If
+
+        bAllowFacet = Not (bShowingGraph AndAlso ucrChkIncludeHistogram.Checked)
+        If Not bAllowFacet AndAlso ucrSelectorLikert.CurrentReceiver Is ucrReceiverFacetBy Then
             ucrReceiverMultipleLikert.SetMeAsReceiver()
         End If
-
-        If Not bHeatGraph AndAlso Not ucrReceiverFacetBy.IsEmpty() Then
-            clsGetGroupingFunction = ucrReceiverFacetBy.GetVariables()
-            clsGetGroupingFunction.SetAssignTo(ucrReceiverFacetBy.GetVariableNames(False))
-            clsLikertSummaryFunction.AddParameter("grouping", clsRFunctionParameter:=clsGetGroupingFunction, iPosition:=1)
-        Else
-            clsLikertSummaryFunction.RemoveParameterByName("grouping")
-        End If
+        lblFacetBy.Enabled = bAllowFacet
+        ucrReceiverFacetBy.Enabled = bAllowFacet
+        ucrInputFacetLayout.Enabled = IsFaceted()
     End Sub
 
-    Private Sub AddRemoveFacetLayout()
-        ucrInputFacetLayout.Enabled = clsLikertSummaryFunction.ContainsParameter("grouping") AndAlso rdoBar.Checked
-        If ucrInputFacetLayout.Enabled Then
-            Select Case ucrInputFacetLayout.GetText()
-                Case strLayoutHorizontal
-                    clsPlotFunction.AddParameter("panel.arrange", Chr(34) & "h" & Chr(34), iPosition:=5)
-                Case strLayoutWrap
-                    clsPlotFunction.AddParameter("panel.arrange", "NULL", iPosition:=5)
-                Case Else
-                    clsPlotFunction.AddParameter("panel.arrange", Chr(34) & "v" & Chr(34), iPosition:=5)
-            End Select
+    Private Sub AddRemoveFacet()
+        Dim strGroupingVariable As String
+
+        SetHistogramOrFacet()
+
+        If Not ucrReceiverFacetBy.IsEmpty() Then
+            strGroupingVariable = ucrReceiverFacetBy.GetVariableNames(False)
+            clsGetGroupingFunction = ucrReceiverFacetBy.GetVariables()
+            clsGetGroupingFunction.SetAssignTo(strGroupingVariable)
+            clsLikertSummaryFunction.AddParameter("grouping", clsRFunctionParameter:=clsGetGroupingFunction, iPosition:=1)
         Else
-            clsPlotFunction.RemoveParameterByName("panel.arrange")
+            strGroupingVariable = ""
+            clsLikertSummaryFunction.RemoveParameterByName("grouping")
         End If
+
+        If IsFaceted() Then
+            clsFacetSubsetOperator.AddParameter("left", clsRFunctionParameter:=clsGetDataFrame, iPosition:=0)
+            clsFacetEqualsOperator.AddParameter("left", clsRFunctionParameter:=clsGetGroupingFunction, iPosition:=0)
+            clsFacetLapplyFunction.AddParameter("X", "levels(droplevels(" & strGroupingVariable & "))", iPosition:=0, bIncludeArgumentName:=False)
+
+            clsPlotFunction.AddParameter("x", clsRFunctionParameter:=clsFacetLikertFunction, iPosition:=0, bIncludeArgumentName:=False)
+            clsPlotFunction.AddParameter("ordered", "FALSE", iPosition:=7)
+            clsPlotFunction.AddParameter("group.order", "names(" & strLikertData & ")", iPosition:=8)
+
+            If ucrInputFacetLayout.GetText() = strFacetCol Then
+                clsWrapPlotsFunction.AddParameter("ncol", "length(levels(droplevels(" & strGroupingVariable & ")))", iPosition:=1)
+            Else
+                clsWrapPlotsFunction.AddParameter("ncol", "1", iPosition:=1)
+            End If
+
+            clsPlotOperator.AddParameter("plot", clsROperatorParameter:=clsFacetThemeOperator, iPosition:=0)
+        Else
+            clsPlotFunction.RemoveParameterByName("ordered")
+            clsPlotFunction.RemoveParameterByName("group.order")
+            If ucrReceiverMultipleLikert.IsEmpty() Then
+                clsPlotFunction.RemoveParameterByName("x")
+            Else
+                clsPlotFunction.AddParameter("x", clsRFunctionParameter:=clsLikertSummaryFunction, iPosition:=0, bIncludeArgumentName:=False)
+            End If
+            clsPlotOperator.AddParameter("plot", clsRFunctionParameter:=clsPlotFunction, iPosition:=0)
+        End If
+        AddRemoveLegend()
     End Sub
 
     Private Sub ManageGridLibrary()
