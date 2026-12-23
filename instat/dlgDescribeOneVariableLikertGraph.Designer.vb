@@ -37,6 +37,8 @@ Partial Class dlgDescribeOneVariableLikertGraph
         Me.rdoGraph = New System.Windows.Forms.RadioButton()
         Me.rdoSummary = New System.Windows.Forms.RadioButton()
         Me.pnlGraph = New System.Windows.Forms.Panel()
+        Me.ucrInputLegendPosition = New instat.ucrInputComboBox()
+        Me.ucrChkLegend = New instat.ucrCheck()
         Me.cmdLikertOptions = New System.Windows.Forms.Button()
         Me.grpLikertOptions = New System.Windows.Forms.GroupBox()
         Me.ucrChkWrap = New instat.ucrCheck()
@@ -49,6 +51,9 @@ Partial Class dlgDescribeOneVariableLikertGraph
         Me.rdoBar = New System.Windows.Forms.RadioButton()
         Me.ucrPnlGraphType = New instat.UcrPanel()
         Me.ucrSaveGraph = New instat.ucrSave()
+        Me.ucrInputFacetLayout = New instat.ucrInputComboBox()
+        Me.lblFacetBy = New System.Windows.Forms.Label()
+        Me.ucrReceiverFacetBy = New instat.ucrReceiverSingle()
         Me.lblFactors = New System.Windows.Forms.Label()
         Me.pnlSummary = New System.Windows.Forms.Panel()
         Me.ucrSaveSummary = New instat.ucrSave()
@@ -82,11 +87,28 @@ Partial Class dlgDescribeOneVariableLikertGraph
         '
         'pnlGraph
         '
+        Me.pnlGraph.Controls.Add(Me.ucrInputLegendPosition)
+        Me.pnlGraph.Controls.Add(Me.ucrChkLegend)
         Me.pnlGraph.Controls.Add(Me.cmdLikertOptions)
         Me.pnlGraph.Controls.Add(Me.grpLikertOptions)
         Me.pnlGraph.Controls.Add(Me.ucrSaveGraph)
+        Me.pnlGraph.Controls.Add(Me.ucrInputFacetLayout)
         resources.ApplyResources(Me.pnlGraph, "pnlGraph")
         Me.pnlGraph.Name = "pnlGraph"
+        '
+        'ucrInputLegendPosition
+        '
+        Me.ucrInputLegendPosition.AddQuotesIfUnrecognised = True
+        resources.ApplyResources(Me.ucrInputLegendPosition, "ucrInputLegendPosition")
+        Me.ucrInputLegendPosition.GetSetSelectedIndex = -1
+        Me.ucrInputLegendPosition.IsReadOnly = False
+        Me.ucrInputLegendPosition.Name = "ucrInputLegendPosition"
+        '
+        'ucrChkLegend
+        '
+        resources.ApplyResources(Me.ucrChkLegend, "ucrChkLegend")
+        Me.ucrChkLegend.Checked = False
+        Me.ucrChkLegend.Name = "ucrChkLegend"
         '
         'cmdLikertOptions
         '
@@ -177,6 +199,28 @@ Partial Class dlgDescribeOneVariableLikertGraph
         resources.ApplyResources(Me.ucrSaveGraph, "ucrSaveGraph")
         Me.ucrSaveGraph.Name = "ucrSaveGraph"
         '
+        'ucrInputFacetLayout
+        '
+        Me.ucrInputFacetLayout.AddQuotesIfUnrecognised = True
+        resources.ApplyResources(Me.ucrInputFacetLayout, "ucrInputFacetLayout")
+        Me.ucrInputFacetLayout.GetSetSelectedIndex = -1
+        Me.ucrInputFacetLayout.IsReadOnly = False
+        Me.ucrInputFacetLayout.Name = "ucrInputFacetLayout"
+        '
+        'lblFacetBy
+        '
+        resources.ApplyResources(Me.lblFacetBy, "lblFacetBy")
+        Me.lblFacetBy.Name = "lblFacetBy"
+        '
+        'ucrReceiverFacetBy
+        '
+        resources.ApplyResources(Me.ucrReceiverFacetBy, "ucrReceiverFacetBy")
+        Me.ucrReceiverFacetBy.frmParent = Me
+        Me.ucrReceiverFacetBy.Name = "ucrReceiverFacetBy"
+        Me.ucrReceiverFacetBy.Selector = Nothing
+        Me.ucrReceiverFacetBy.strNcFilePath = ""
+        Me.ucrReceiverFacetBy.ucrSelector = Nothing
+        '
         'lblFactors
         '
         resources.ApplyResources(Me.lblFactors, "lblFactors")
@@ -224,6 +268,8 @@ Partial Class dlgDescribeOneVariableLikertGraph
         Me.Controls.Add(Me.ucrSelectorLikert)
         Me.Controls.Add(Me.ucrReceiverMultipleLikert)
         Me.Controls.Add(Me.lblFactors)
+        Me.Controls.Add(Me.lblFacetBy)
+        Me.Controls.Add(Me.ucrReceiverFacetBy)
         Me.Controls.Add(Me.pnlGraph)
         Me.Controls.Add(Me.pnlSummary)
         Me.Controls.Add(Me.ucrBase)
@@ -232,6 +278,7 @@ Partial Class dlgDescribeOneVariableLikertGraph
         Me.MinimizeBox = False
         Me.Name = "dlgDescribeOneVariableLikertGraph"
         Me.pnlGraph.ResumeLayout(False)
+        Me.pnlGraph.PerformLayout()
         Me.grpLikertOptions.ResumeLayout(False)
         Me.grpLikertOptions.PerformLayout()
         Me.pnlSummary.ResumeLayout(False)
@@ -262,4 +309,9 @@ Partial Class dlgDescribeOneVariableLikertGraph
     Friend WithEvents ucrBase As ucrButtons
     Friend WithEvents cmdLikertOptions As Button
     Friend WithEvents lblLevelWarning As Label
+    Friend WithEvents lblFacetBy As Label
+    Friend WithEvents ucrReceiverFacetBy As ucrReceiverSingle
+    Friend WithEvents ucrInputFacetLayout As ucrInputComboBox
+    Friend WithEvents ucrInputLegendPosition As ucrInputComboBox
+    Friend WithEvents ucrChkLegend As ucrCheck
 End Class
